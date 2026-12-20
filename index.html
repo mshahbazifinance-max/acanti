@@ -203,6 +203,18 @@
     </div>
     <input type="file" id="importFile" accept=".json" style="display:none">
   </div></div>
+
+  <div class="panel"><div class="panel-head"><h3>سوابق پشتیبان‌گیری</h3><small>تاریخ ساخت و شناسه فایل‌های پشتیبان</small></div>
+    <div class="panel-body">
+      <div class="ledger-summary" style="margin-top:0">
+        <div class="ledger-metric"><span>تاریخ و ساعت آخرین پشتیبان</span><b id="backupLastDate">—</b></div>
+        <div class="ledger-metric"><span>کد آخرین فایل پشتیبان</span><b id="backupLastCode">—</b></div>
+        <div class="ledger-metric" style="grid-column:span 2"><span>نام آخرین فایل پشتیبان</span><b id="backupLastFile" style="font-size:12px;word-break:break-all">—</b></div>
+      </div>
+      <div class="table-scroll"><table><thead><tr><th>تاریخ</th><th>ساعت</th><th>کد فایل</th><th>نام فایل</th></tr></thead><tbody id="backupHistoryRows"></tbody></table></div>
+      <p class="muted" style="font-size:10px;margin:12px 0 0">این سوابق زمان ساخت فایل و شروع دانلود را ثبت می‌کنند؛ مرورگر امکان تأیید ذخیره نهایی فایل در پوشه دانلودها را در اختیار برنامه نمی‌گذارد.</p>
+    </div>
+  </div>
 </section>
 </div>
 </main>
@@ -1193,15 +1205,52 @@ document.getElementById('saveSettings').onclick = () => {
 };
 
 document.getElementById('exportData').onclick = () => {
+  DB.meta = DB.meta || {};
+  DB.meta.backupHistory = Array.isArray(DB.meta.backupHistory) ? DB.meta.backupHistory : [];
+  DB.meta.backupSequence = (Number(DB.meta.backupSequence) || 0) + 1;
+  const now = new Date();
+  const date = todayJalali();
+  const time = now.toLocaleTimeString('fa-IR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  const dateCode = toLatin(date).replace(/\D/g, '');
+  const timeCode = [now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,'0')).join('');
+  const code = `HYB-${dateCode}-${timeCode}-${String(DB.meta.backupSequence).padStart(4, '0')}`;
+  const fileName = `hesabyar-backup-${code}.json`;
+  DB.meta.backupHistory.unshift({ code, fileName, date, time, createdAt: new Date().toISOString() });
+  saveDB();
+  renderBackupHistory();
+
   const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `hesabyar-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = fileName;
   a.click();
   URL.revokeObjectURL(url);
-  toast('فایل پشتیبان دانلود شد');
+  toast('فایل پشتیبان ساخته شد و دانلود آن آغاز شد');
 };
+
+function renderBackupHistory(){
+  const history=Array.isArray(DB?.meta?.backupHistory)?DB.meta.backupHistory:[];
+  const last=history[0];
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value||'—';};
+  set('backupLastDate',last?`${last.date||'—'} ${last.time||''}`.trim():'هنوز پشتیبان ثبت نشده');
+  set('backupLastCode',last?.code||'—');
+  set('backupLastFile',last?.fileName||'—');
+  const body=document.getElementById('backupHistoryRows');
+  if(!body)return;
+  body.replaceChildren();
+  if(!history.length){
+    const row=document.createElement('tr'),cell=document.createElement('td');
+    cell.colSpan=4;cell.className='muted';cell.style.textAlign='center';cell.style.padding='22px';cell.textContent='هنوز فایل پشتیبانی ساخته نشده است.';row.appendChild(cell);body.appendChild(row);return;
+  }
+  history.forEach(item=>{
+    const row=document.createElement('tr');
+    [item.date,item.time,item.code,item.fileName].forEach(value=>{
+      const cell=document.createElement('td');cell.textContent=value||'—';row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
 
 document.getElementById('importData').onclick = () => document.getElementById('importFile').click();
 document.getElementById('importFile').onchange = e => {
@@ -1260,6 +1309,11 @@ const ledgerLevelNames = {1:'گروه',2:'کل',3:'معین',4:'تفصیل'};
 
 function accountByCode(code){ return DB.accounts.find(a => String(a.code) === String(code)); }
 function accountByName(name){ return DB.accounts.find(a => a.name === name); }
+function accountAcceptsDetail(account){
+  if(!account || (account.level||3)!==3) return false;
+  if(typeof account.detailAccepting === 'boolean') return account.detailAccepting;
+  return DB.accounts.some(a=>String(a.parentCode)===String(account.code)) || account.isPosting===false;
+}
 function nextChildCode(parentCode){
   const siblings = DB.accounts.filter(a => String(a.parentCode||'') === String(parentCode||''));
   let max = 0;
@@ -1271,6 +1325,8 @@ function addBaseAccount(code,name,type,group,parentCode,level,isPosting){
 }
 function ensureAdvancedSchema(){
   DB.meta = DB.meta || {};
+  if(!Array.isArray(DB.meta.backupHistory)) DB.meta.backupHistory=[];
+  if(!Number.isFinite(Number(DB.meta.backupSequence))) DB.meta.backupSequence=DB.meta.backupHistory.length;
   if(!DB.cashAccounts) DB.cashAccounts=[];
   if(!DB.accounts) DB.accounts=[];
   if(!DB.parties) DB.parties=[];
@@ -1341,6 +1397,13 @@ function ensureAdvancedSchema(){
     } else {
       p.payableAccountCode = p.payableAccountCode || null;
     }
+  });
+
+  DB.accounts.forEach(a=>{
+    if((a.level||3)!==3 || typeof a.detailAccepting!=='boolean') return;
+    const hasDetails=DB.accounts.some(x=>String(x.parentCode)===String(a.code));
+    if(hasDetails) a.detailAccepting=true;
+    a.isPosting=!a.detailAccepting && !hasDetails;
   });
 
   // Convert old two-sided documents into multi-line documents while retaining their original values.
@@ -1432,6 +1495,12 @@ function ensureAdvancedSchema(){
     });
     DB.meta.transactionJournalsBuilt=true;
   }
+  if(!DB.meta.manualCashBalancesBuilt){
+    DB.documents.forEach(d=>{
+      if(!d.source || d.source==='سند دستی') applyManualCashImpact(documentEntries(d),1);
+    });
+    DB.meta.manualCashBalancesBuilt=true;
+  }
   DB.meta.schemaVersion=4;
   saveDB();
 }
@@ -1467,6 +1536,15 @@ function documentEntries(d){
   if(Array.isArray(d.entries))return d.entries;
   const da=accountByName(d.debit),ca=accountByName(d.credit);
   return [{accountCode:da?.code,accountName:d.debit,debit:d.amount,credit:0},{accountCode:ca?.code,accountName:d.credit,debit:0,credit:d.amount}];
+}
+function applyManualCashImpact(entries, direction=1){
+  DB.cashAccounts.forEach(cash=>{
+    const cashCode=cash.accountCode || accountByName(cash.name)?.code;
+    if(!cashCode)return;
+    const net=(entries||[]).reduce((sum,e)=>String(e.accountCode)===String(cashCode)
+      ? sum+(Number(e.debit)||0)-(Number(e.credit)||0) : sum,0);
+    if(net)cash.balance=(Number(cash.balance)||0)+(net*direction);
+  });
 }
 function accountDescendants(code){
   const out=[String(code)];let changed=true;
@@ -1508,7 +1586,10 @@ function renderAccountTree(){
     const childHtml=kids.map(renderNode).join('');
     if(q && !matches && !childHtml)return '';
     const actions=`<span class="tree-actions"><button class="btn btn-light btn-sm" onclick="event.stopPropagation();editAccountByCode('${a.code}')">ویرایش</button>${a.level<4?`<button class="btn btn-light btn-sm" onclick="event.stopPropagation();addChildAccount('${a.code}')">＋ زیرحساب</button>`:''}<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteAccountByCode('${a.code}')">حذف</button></span>`;
-    return `<details class="tree-node level-${a.level||3}" ${q?'open':(a.level<=2?'open':'')}><summary><span class="tree-code">${a.code}</span><span class="tree-name">${a.name}</span><span class="tree-level">${ledgerLevelNames[a.level||3]||'معین'}</span>${a.isPosting!==false?'<span class="status status-paid">قابل ثبت</span>':'<span class="status status-draft">تجمیعی</span>'}${actions}</summary>${kids.length?`<div class="tree-children">${childHtml}</div>`:''}</details>`;
+    const accountStatus=(a.level||3)===3
+      ? (accountAcceptsDetail(a)?'<span class="status status-pending">تفصیلی‌پذیر</span>':'<span class="status status-paid">تفصیلی‌ناپذیر</span>')
+      : (a.isPosting!==false?'<span class="status status-paid">قابل ثبت</span>':'<span class="status status-draft">تجمیعی</span>');
+    return `<details class="tree-node level-${a.level||3}" ${q?'open':(a.level<=2?'open':'')}><summary><span class="tree-code">${a.code}</span><span class="tree-name">${a.name}</span><span class="tree-level">${ledgerLevelNames[a.level||3]||'معین'}</span>${accountStatus}${actions}</summary>${kids.length?`<div class="tree-children">${childHtml}</div>`:''}</details>`;
   };
   const roots=DB.accounts.filter(a=>!a.parentCode).sort((a,b)=>String(a.code).localeCompare(String(b.code),'en'));
   host.innerHTML=roots.map(renderNode).join('')||'<div class="tree-empty">حسابی تعریف نشده است.</div>';
@@ -1519,9 +1600,14 @@ function accountModalMarkup(edit){
   const old=edit?accountByCode(window._editAccountCode):null;
   const parents=DB.accounts.filter(a=>(a.level||1)<4 && (!edit || String(a.code)!==String(old?.code)));
   const parentValue=old?.parentCode||window._accountParentCode||'';
+  const initialParent=parentValue?accountByCode(parentValue):null;
+  const initialLevel=old?(old.level||3):(initialParent?(initialParent.level||1)+1:1);
+  const hasDetails=!!old && DB.accounts.some(a=>String(a.parentCode)===String(old.code));
+  const acceptsDetail=old?accountAcceptsDetail(old):true;
   return `<div class="field full"><label>حساب والد</label><select name="advParent" id="advParent"><option value="">— بدون والد (گروه اصلی) —</option>${parents.map(p=>`<option value="${p.code}" ${String(p.code)===String(parentValue)?'selected':''}>${p.code} - ${p.name} (${ledgerLevelNames[p.level||1]})</option>`).join('')}</select></div>
   <div class="field"><label>کد حساب</label><input name="advCode" value="${old?.code||''}" placeholder="کد یکتا" required></div>
   <div class="field"><label>نام حساب</label><input name="advName" value="${old?.name||''}" placeholder="نام حساب" required></div>
+  <div class="field full" id="detailModeField" style="display:${initialLevel===3?'block':'none'}"><label>وضعیت تفصیلی معین</label><select name="detailMode"><option value="yes" ${acceptsDetail?'selected':''}>تفصیلی‌پذیر — ثبت سند با انتخاب تفصیل</option><option value="no" ${!acceptsDetail?'selected':''} ${hasDetails?'disabled':''}>تفصیلی‌ناپذیر — ثبت مستقیم روی خود معین</option></select><small class="muted">برای حسابی که زیرحساب تفصیلی دارد، حالت تفصیلی‌پذیر الزامی است.</small></div>
   <div class="account-form-note" id="accountLevelNote">${old?`سطح فعلی: ${ledgerLevelNames[old.level||3]}`:'با انتخاب حساب والد، سطح حساب جدید به‌صورت خودکار تعیین می‌شود. حداکثر سطح تفصیل است.'}</div>`;
 }
 function openModal(type){
@@ -1555,12 +1641,16 @@ function openModal(type){
   if(type==='account'||type==='accountEdit'){
     currentModal=type;document.getElementById('modalTitle').textContent=type==='accountEdit'?'ویرایش حساب':'افزودن حساب به کدینگ';
     document.getElementById('modalFields').innerHTML=accountModalMarkup(type==='accountEdit');
-    document.getElementById('advParent').addEventListener('change',()=>{
+    const syncAccountLevel=()=>{
       const par=accountByCode(document.getElementById('advParent').value),level=par?(par.level||1)+1:1;
-      document.getElementById('accountLevelNote').textContent=`سطح حساب جدید: ${ledgerLevelNames[level]||'نامعتبر'} ${level===4?'(قابل ثبت سند)':'(حساب تجمیعی)'}`;
+      document.getElementById('accountLevelNote').textContent=`سطح حساب: ${ledgerLevelNames[level]||'نامعتبر'} ${level===4?'(قابل ثبت سند)':'(حساب تجمیعی)'}`;
+      const detailField=document.getElementById('detailModeField');
+      if(detailField)detailField.style.display=level===3?'block':'none';
       if(!window._editAccountCode && par)document.querySelector('[name="advCode"]').value=nextChildCode(par.code);
-    });
+    };
+    document.getElementById('advParent').addEventListener('change',syncAccountLevel);
     if(!window._editAccountCode){const p=accountByCode(parentValueSafe());if(p)document.querySelector('[name="advCode"]').value=nextChildCode(p.code);}
+    syncAccountLevel();
     document.getElementById('modalBackdrop').classList.add('show');return;
   }
   if(['sale','purchase','saleEdit','purchaseEdit'].includes(type)){
@@ -1646,13 +1736,11 @@ function moeinAccounts(){
 function tafsilUnder(moeinCode){
   const children=DB.accounts.filter(a=>String(a.parentCode)===String(moeinCode) && (a.level||4)>=4 && a.isPosting!==false);
   const moein=accountByCode(moeinCode);
-  // اگر خود معین قابل ثبت باشد، گزینه «بدون تفصیل (خود معین)» اضافه شود
   const list=[];
-  if(moein && moein.isPosting!==false && !children.length){
-    list.push({code:moein.code, name: moein.name + ' (خود معین)'});
+  if(moein && !accountAcceptsDetail(moein) && !children.length){
+    list.push({code:moein.code, name: moein.name + ' (ثبت مستقیم روی معین)'});
   }
   children.forEach(c=>list.push({code:c.code, name:c.name}));
-  // اگر معین کنترل است و تفصیل ندارد، باز هم خود معین را نپذیر (چون isPosting=false)
   return list;
 }
 function addDocLineRow(accountCode){
@@ -1703,12 +1791,35 @@ function finishAdvancedSave(){saveDB();closeModal();document.getElementById('dem
 function submitAccountForm(){
   const parentCode=document.getElementById('advParent').value,code=document.querySelector('[name="advCode"]').value.trim(),name=document.querySelector('[name="advName"]').value.trim();
   const parent=parentCode?accountByCode(parentCode):null,level=parent?(parent.level||1)+1:1;
+  const oldAccount=window._editAccountCode?accountByCode(window._editAccountCode):null;
+  const hasDetails=!!oldAccount && DB.accounts.some(x=>String(x.parentCode)===String(oldAccount.code));
+  const detailMode=document.querySelector('[name="detailMode"]')?.value||'yes';
+  const detailAccepting=level===3 ? detailMode!=='no' : null;
   if(!code||!name)throw new Error('کد و نام حساب الزامی است.');if(level>4)throw new Error('حداکثر چهار سطح حساب مجاز است.');
+  if(level===3 && !detailAccepting && hasDetails)throw new Error('این معین زیرحساب تفصیلی دارد و نمی‌تواند تفصیلی‌ناپذیر شود.');
   if(DB.accounts.some(a=>String(a.code)===code && String(a.code)!==String(window._editAccountCode)))throw new Error('کد حساب تکراری است.');
   if(DB.accounts.some(a=>a.name===name && String(a.code)!==String(window._editAccountCode) && String(a.parentCode||'')===String(parentCode||'')))throw new Error('در این شاخه حسابی با این نام وجود دارد.');
-  if(window._editAccountCode){const a=accountByCode(window._editAccountCode);if(!a)throw new Error('حساب برای ویرایش پیدا نشد.');if(DB.accounts.some(x=>x.parentCode===a.code))throw new Error('والد حساب دارای زیرحساب است و تغییر سطح آن مجاز نیست.');const oldCode=String(a.code);DB.accounts.forEach(x=>{if(String(x.parentCode)===oldCode)x.parentCode=code;});DB.documents.forEach(d=>documentEntries(d).forEach(e=>{if(String(e.accountCode)===oldCode)e.accountCode=code;}));DB.parties.forEach(p=>{if(String(p.receivableAccountCode)===oldCode)p.receivableAccountCode=code;if(String(p.payableAccountCode)===oldCode)p.payableAccountCode=code;});a.code=code;a.name=name;a.parentCode=parentCode;a.level=level;a.isPosting=level===4;a.nature=a.nature||( ['دارایی','هزینه'].includes(a.type)?'debit':'credit');}
-  else{const type=parent?.type||'دارایی';DB.accounts.push({code,name,parentCode,level,type,group:parent?.group||name,isPosting:level===4,nature:parent?.nature||( ['دارایی','هزینه'].includes(type)?'debit':'credit')});}
-  if(parent)parent.isPosting=false;window._editAccountCode=null;window._accountParentCode=null;finishAdvancedSave();
+  if(window._editAccountCode){
+    const a=oldAccount;if(!a)throw new Error('حساب برای ویرایش پیدا نشد.');
+    if(DB.accounts.some(x=>String(x.parentCode)===String(a.code)))throw new Error('حساب دارای زیرحساب است و تغییر سطح یا کد آن مجاز نیست.');
+    const oldCode=String(a.code);
+    DB.accounts.forEach(x=>{if(String(x.parentCode)===oldCode)x.parentCode=code;});
+    DB.documents.forEach(d=>documentEntries(d).forEach(e=>{if(String(e.accountCode)===oldCode)e.accountCode=code;}));
+    DB.parties.forEach(p=>{if(String(p.receivableAccountCode)===oldCode)p.receivableAccountCode=code;if(String(p.payableAccountCode)===oldCode)p.payableAccountCode=code;});
+    DB.cashAccounts.forEach(c=>{if(String(c.accountCode)===oldCode)c.accountCode=code;});
+    a.code=code;a.name=name;a.parentCode=parentCode;a.level=level;
+    if(level===3)a.detailAccepting=detailAccepting;else delete a.detailAccepting;
+    a.isPosting=level===4 || (level===3 && detailAccepting===false);
+    a.nature=a.nature||( ['دارایی','هزینه'].includes(a.type)?'debit':'credit');
+  }
+  else{
+    const type=parent?.type||'دارایی';
+    const account={code,name,parentCode,level,type,group:parent?.group||name,isPosting:level===4 || (level===3 && detailAccepting===false),nature:parent?.nature||( ['دارایی','هزینه'].includes(type)?'debit':'credit')};
+    if(level===3)account.detailAccepting=detailAccepting;
+    DB.accounts.push(account);
+  }
+  if(parent){parent.isPosting=false;if((parent.level||1)===3)parent.detailAccepting=true;}
+  window._editAccountCode=null;window._accountParentCode=null;finishAdvancedSave();
 }
 function submitManualForm(){
   const date=normalizeDate(document.querySelector('[name="docDate"]').value),desc=document.querySelector('[name="docDesc"]').value.trim();
@@ -1733,10 +1844,13 @@ function submitManualForm(){
     if(idx<0)throw new Error('سند برای ویرایش پیدا نشد.');
     const old=DB.documents[idx];
     if(old.source && old.source!=='سند دستی')throw new Error('فقط اسناد دستی قابل ویرایش هستند.');
+    applyManualCashImpact(documentEntries(old),-1);
     DB.documents[idx]={...old, date, desc:desc||'سند دستی', entries, amount:dr, source:'سند دستی'};
+    applyManualCashImpact(entries,1);
     window._editDocNo=null;
   } else {
     addMultiDocument(date,desc||'سند دستی',entries,'سند دستی');
+    applyManualCashImpact(entries,1);
   }
   finishAdvancedSave();
 }
@@ -1912,7 +2026,7 @@ function calcStats(){
 }
 function renderAll(){
   ensureAdvancedSchema();
-  renderSales();renderPurchases();renderParties();renderProducts();renderReceipts();renderPayments();renderExpenses();renderDocuments();renderCash();renderAccounts();renderAccountTree();renderLedgerSelect();calcStats();
+  renderSales();renderPurchases();renderParties();renderProducts();renderReceipts();renderPayments();renderExpenses();renderDocuments();renderCash();renderAccounts();renderAccountTree();renderLedgerSelect();calcStats();renderBackupHistory();
   document.querySelectorAll('[data-modal]').forEach(b=>{b.onclick=()=>openModal(b.dataset.modal);});
 }
 function renderAccounts(){renderAccountTree();}
@@ -2099,7 +2213,9 @@ function deleteExpense(no){
 function deleteDocument(no){
   const d=DB.documents.find(x=>String(x.no)===String(no));if(!d)return;
   if(['فاکتور فروش','فاکتور خرید','دریافت','پرداخت','هزینه'].includes(d.source)){toast('این سند به یک عملیات متصل است؛ آن را از بخش اصلی همان عملیات حذف کنید.');return;}
-  if(!confirm('از حذف این سند دستی مطمئن هستید؟'))return;DB.documents=DB.documents.filter(x=>String(x.no)!==String(no));saveDB();renderAll();toast('سند دستی حذف شد.');
+  if(!confirm('از حذف این سند دستی مطمئن هستید؟'))return;
+  applyManualCashImpact(documentEntries(d),-1);
+  DB.documents=DB.documents.filter(x=>String(x.no)!==String(no));saveDB();renderAll();toast('سند دستی حذف شد و مانده صندوق/بانک اصلاح شد.');
 }
 function deleteParty(code){
   if(DB.sales.some(x=>x.partyCode===code)||DB.purchases.some(x=>x.partyCode===code)||DB.receipts.some(x=>x.partyCode===code)||DB.payments.some(x=>x.partyCode===code)){toast('این شخص سابقه مالی دارد و قابل حذف نیست.');return;}
