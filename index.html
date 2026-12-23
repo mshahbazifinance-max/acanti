@@ -20,6 +20,11 @@
 @media(max-width:900px){.ledger-filters{grid-template-columns:1fr 1fr}.ledger-summary{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.doc-line-row{grid-template-columns:1fr 1fr}.ledger-filters{grid-template-columns:1fr}.ledger-summary{grid-template-columns:1fr 1fr}.tree-code{min-width:55px}.tree-actions{flex-wrap:wrap}}
 
+
+/* Requested feature additions */
+.ledger-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.ledger-tools input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:220px}.ledger-sortable{cursor:pointer;user-select:none}.ledger-sortable:hover{color:var(--primary);background:#f1f6ff}.report-result table{white-space:normal}.report-result td,.report-result th{min-width:90px}.report-summary{padding:12px 14px;background:#f7f9fc;border:1px solid var(--line);border-radius:9px;margin:12px 0;font-weight:700}.chart-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.chart-controls select,.chart-controls input{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:#526174;font:inherit}.document-view-modal{width:min(900px,100%)}.document-view-content{max-height:65vh;overflow:auto}.document-view-content table{white-space:normal}.report-filters{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.report-filters .field{min-width:160px}.tree-node.level-3>summary{background:#fbfcfe}
+@media(max-width:560px){.ledger-tools input{width:100%;min-width:0}.chart-controls{align-items:stretch}.chart-controls select,.chart-controls input{flex:1;min-width:120px}}
+
 </style>
 </head>
 <body>
@@ -62,7 +67,7 @@
     <div class="stat"><div class="stat-top">موجودی نقد و بانک <span class="stat-icon red">▤</span></div><div class="stat-value" id="statCash">۰</div><div class="stat-foot">مانده صندوق + بانک‌ها</div></div>
   </div>
   <div class="grid-main">
-    <div class="panel"><div class="panel-head"><div><h3>روند فروش و دریافت</h3><small>بر اساس فروش و دریافت ثبت‌شده در شش ماه اخیر</small></div></div><div class="panel-body"><div class="chart-wrap"><svg id="salesTrendChart" viewBox="0 0 650 220" preserveAspectRatio="none" aria-label="نمودار واقعی فروش و دریافت"></svg></div><div class="legend"><span>فروش</span><span>دریافت</span></div></div></div>
+    <div class="panel"><div class="panel-head"><div><h3>روند فروش و دریافت</h3><small id="salesChartSubtitle">نمای ماهانه فروش و دریافت</small></div></div><div class="panel-body"><div class="chart-wrap"><svg id="salesTrendChart" viewBox="0 0 650 220" preserveAspectRatio="none" aria-label="نمودار واقعی فروش و دریافت"></svg></div><div class="legend"><span>فروش</span><span>دریافت</span></div><div class="chart-controls"><label for="salesChartMode">دوره نمودار</label><select id="salesChartMode"><option value="daily">روزانه</option><option value="monthly" selected>ماهانه</option><option value="yearly">سالانه</option></select><input id="salesChartPeriod" type="text" value="۱۴۰۵" placeholder="سال یا سال/ماه"><button class="btn btn-light btn-sm" type="button" onclick="renderDashboardChart()">اعمال</button></div></div></div>
     <div class="panel"><div class="panel-head"><h3>دسترسی سریع</h3><small>عملیات پرکاربرد</small></div><div class="panel-body"><div class="quick-grid">
       <button class="quick" data-modal="sale"><span class="qicon">＋</span><span><b>فاکتور فروش</b><small>ثبت فروش جدید</small></span></button>
       <button class="quick" data-modal="purchase"><span class="qicon">▤</span><span><b>فاکتور خرید</b><small>ثبت خرید جدید</small></span></button>
@@ -85,7 +90,7 @@
 <section class="page" id="page-purchases">
   <div class="page-head"><div><h1>خرید و فاکتورها</h1><p>مدیریت فاکتورهای خرید کالا</p></div><button class="btn btn-primary" data-modal="purchase">＋ ثبت فاکتور خرید</button></div>
   <div class="panel"><div class="panel-head"><h3>فاکتورهای خرید</h3><div class="search"><input class="table-search" placeholder="جست‌وجو..."></div></div>
-  <div class="table-scroll"><table><thead><tr><th>ردیف</th><th>شماره</th><th>کد تأمین‌کننده</th><th>نام تأمین‌کننده</th><th>کالا</th><th>تعداد</th><th>فی</th><th>مبلغ کل</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
+  <div class="table-scroll"><table><thead><tr><th>ردیف</th><th>شماره</th><th>کد تأمین‌کننده</th><th>نام تأمین‌کننده</th><th>کالا</th><th>تعداد</th><th>فی</th><th>مبلغ کل</th><th>پرداخت‌شده</th><th>مانده</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
 </section>
 
 <section class="page" id="page-parties">
@@ -109,7 +114,7 @@
 <section class="page" id="page-payments">
   <div class="page-head"><div><h1>پرداخت‌ها</h1><p>ثبت پرداخت نقدی و تعیین حساب بدهکار</p></div><button class="btn btn-primary" data-modal="payment">＋ ثبت پرداخت</button></div>
   <div class="panel"><div class="panel-head"><h3>آخرین پرداخت‌ها</h3></div>
-  <div class="table-scroll"><table><thead><tr><th>شماره</th><th>پرداخت به</th><th>تاریخ</th><th>حساب بدهکار</th><th>روش</th><th>مبلغ (ریال)</th><th>شرح</th><th>عملیات</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
+  <div class="table-scroll"><table><thead><tr><th>شماره</th><th>پرداخت به</th><th>تاریخ</th><th>حساب بدهکار</th><th>روش</th><th>مبلغ (ریال)</th><th>تخصیص به فاکتور خرید</th><th>شرح</th><th>عملیات</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
 </section>
 
 <section class="page" id="page-expenses">
@@ -137,7 +142,7 @@
 
 <section class="page" id="page-accounts">
   <div class="page-head">
-    <div><h1>کدینگ حساب‌ها</h1><p>ساختار درختواره گروه، کل، معین و تفصیل؛ افزودن حساب زیر سرفصل انتخابی</p></div>
+    <div><h1>کدینگ حساب‌ها</h1><p>ساختار گروه، کل و معین؛ تفصیلی‌ها از فهرست اشخاص انتخاب می‌شوند</p></div>
     <button class="btn btn-primary" data-modal="account">＋ حساب جدید</button>
   </div>
   <div class="panel">
@@ -147,17 +152,17 @@
 </section>
 
 <section class="page" id="page-ledger">
-  <div class="page-head"><div><h1>مرور حساب‌ها</h1><p>مرور مرحله‌ای حساب‌ها؛ از گروه و کل تا معین و تفصیل، با امکان رفت‌وبرگشت بین سطوح</p></div></div>
+  <div class="page-head"><div><h1>مرور حساب‌ها</h1><p>مرور گردش گروه، کل و معین؛ انتخاب شخص به‌عنوان تفصیلی در حساب‌های تفصیلی‌پذیر</p></div></div>
   <div class="panel"><div class="panel-body">
     <div class="form-grid" style="margin-bottom:16px">
       <div class="field"><label>گروه</label><select id="ledgerGroup"></select></div>
       <div class="field"><label>کل</label><select id="ledgerKol"></select></div>
       <div class="field"><label>معین</label><select id="ledgerMoein"></select></div>
-      <div class="field"><label>تفصیل</label><select id="ledgerTafsil"></select></div>
+      <div class="field"><label>شخص / تفصیلی</label><select id="ledgerTafsil"></select></div>
       <div class="field"><label>از تاریخ</label><input id="ledgerFrom" placeholder="1405/01/01"></div>
       <div class="field"><label>تا تاریخ</label><input id="ledgerTo" placeholder="1405/12/29"></div>
     </div>
-    <div class="toolbar-actions" style="margin-bottom:14px"><button class="btn btn-light btn-sm" id="ledgerUp">↑ رفتن به حساب بالاتر</button><button class="btn btn-primary btn-sm" id="ledgerRefresh">نمایش گردش حساب</button></div>
+    <div class="toolbar-actions" style="margin-bottom:14px"><button class="btn btn-light btn-sm" id="ledgerUp">↑ رفتن به حساب بالاتر</button><button class="btn btn-primary btn-sm" id="ledgerRefresh">نمایش گردش حساب</button></div><div class="ledger-tools"><input id="ledgerSearch" type="search" placeholder="فیلتر شماره سند، شرح یا تفصیلی..."><button class="btn btn-light btn-sm" id="ledgerExportExcel">↓ خروجی Excel مرور حساب</button><small class="muted">برای مرتب‌سازی روی عنوان ستون کلیک کنید؛ برای مشاهده سند دوبار روی ردیف بزنید.</small></div>
     <input type="hidden" id="ledgerLevel" value="all"><input type="hidden" id="ledgerAccountSelect">
     <div class="ledger-summary">
       <div class="ledger-metric"><span>گردش بدهکار</span><b id="ledgerDebit">۰</b></div>
@@ -166,7 +171,7 @@
       <div class="ledger-metric"><span>مانده بستانکار</span><b id="ledgerCreditBalance">۰</b></div>
     </div>
     <div class="ledger-selected" id="ledgerSelectedInfo">برای مشاهده گردش، یک حساب انتخاب کنید.</div>
-    <div class="table-scroll"><table><thead><tr><th>شماره سند</th><th>تاریخ</th><th>شرح</th><th>معین</th><th>تفصیل</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th><th>مانده طبیعی</th></tr></thead><tbody id="ledgerRows"></tbody></table></div>
+    <div class="table-scroll"><table><thead><tr><th class="ledger-sortable" data-ledger-sort="no">شماره سند</th><th class="ledger-sortable" data-ledger-sort="date">تاریخ</th><th class="ledger-sortable" data-ledger-sort="desc">شرح</th><th class="ledger-sortable" data-ledger-sort="moein">معین</th><th class="ledger-sortable" data-ledger-sort="detail">تفصیلی</th><th class="ledger-sortable" data-ledger-sort="debit">بدهکار</th><th class="ledger-sortable" data-ledger-sort="credit">بستانکار</th><th class="ledger-sortable" data-ledger-sort="balance">مانده</th><th class="ledger-sortable" data-ledger-sort="nature">مانده طبیعی</th></tr></thead><tbody id="ledgerRows"></tbody></table></div>
   </div></div>
 </section>
 
@@ -177,8 +182,9 @@
 </section>
 
 <section class="page" id="page-reports">
-  <div class="page-head"><div><h1>گزارش‌ها</h1><p>گزارش‌های مالی، بازرگانی و انبار</p></div><div class="toolbar-actions"><select id="excelReportType" class="report-export-select"><option value="profit">سود و زیان</option><option value="parties">مانده اشخاص</option><option value="sales">فروش</option><option value="purchases">خرید</option><option value="stock">کاردکس / موجودی</option><option value="ledger">گردش حساب</option></select><button class="btn btn-primary" id="exportExcelBtn">↓ خروجی Excel</button><button class="btn btn-light" onclick="window.print()">⎙ چاپ صفحه</button></div></div>
+  <div class="page-head"><div><h1>گزارش‌ها</h1><p>گزارش‌های مالی، بازرگانی، اشخاص و انبار</p></div><div class="toolbar-actions"><select id="excelReportType" class="report-export-select"><option value="profit">سود و زیان</option><option value="trial">تراز آزمایشی</option><option value="parties">مانده اشخاص</option><option value="salesPurchases">فروش و خرید</option><option value="cashflow">دریافت و پرداخت</option><option value="outstanding">فاکتورهای تسویه‌نشده</option><option value="inventory">موجودی و کاردکس</option><option value="journal">دفتر روزنامه</option></select><button class="btn btn-primary" id="exportExcelBtn">↓ خروجی Excel</button></div></div>
   <div class="module-cards" id="reportCards"></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3 id="reportResultTitle">صورت سود و زیان</h3><div class="toolbar-actions"><button class="btn btn-light btn-sm" id="printReportBtn">⎙ چاپ گزارش</button><button class="btn btn-light btn-sm" id="runReportBtn">↻ به‌روزرسانی</button></div></div><div class="panel-body"><div class="report-filters filters"><div class="field"><label>از تاریخ</label><input id="reportFrom" placeholder="۱۴۰۵/۰۱/۰۱"></div><div class="field"><label>تا تاریخ</label><input id="reportTo" placeholder="۱۴۰۵/۱۲/۲۹"></div></div><div class="report-summary" id="reportSummary">گزارش بر اساس اطلاعات ثبت‌شده نمایش داده می‌شود.</div><div class="table-scroll report-result" id="reportResult"></div></div></div>
 </section>
 
 <section class="page" id="page-settings">
@@ -232,6 +238,7 @@
     </form>
   </div>
 </div>
+<div class="modal-backdrop" id="documentViewBackdrop" style="z-index:25"><div class="modal document-view-modal"><div class="modal-head"><h3 id="documentViewTitle">مشاهده سند حسابداری</h3><button class="close" id="documentViewClose">×</button></div><div class="modal-body document-view-content" id="documentViewContent"></div><div class="modal-foot"><button type="button" class="btn btn-primary" id="documentViewPrint">⎙ چاپ سند</button><button type="button" class="btn btn-light" onclick="document.getElementById('documentViewBackdrop').classList.remove('show')">بستن</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1377,6 +1384,7 @@ function ensureAdvancedSchema(){
     a.isPosting=true;
   });
 
+  if(!DB.meta.sharedPartyDetailsBuilt){
   // Ensure receivable/payable subsidiary accounts for parties — فقط بر اساس نقش
   const ar = DB.accounts.find(a=>a.level===3 && /حساب‌های دریافتنی/.test(a.name)) || accountByCode('1102');
   const ap = DB.accounts.find(a=>a.level===3 && /حساب‌های پرداختنی/.test(a.name)) || accountByCode('2101');
@@ -1398,6 +1406,7 @@ function ensureAdvancedSchema(){
       p.payableAccountCode = p.payableAccountCode || null;
     }
   });
+  }
 
   DB.accounts.forEach(a=>{
     if((a.level||3)!==3 || typeof a.detailAccepting!=='boolean') return;
@@ -1621,7 +1630,7 @@ function openModal(type){
       if(doc){
         document.querySelector('[name="docDate"]').value=doc.date||todayJalali();
         document.querySelector('[name="docDesc"]').value=doc.desc||'';
-        documentEntries(doc).forEach(e=>addDocLineRow(e.accountCode));
+        documentEntries(doc).forEach(e=>addDocLineRow(e.accountCode,e.partyCode));
         // پر کردن مبالغ
         const rows=[...document.querySelectorAll('.doc-line-row')];
         documentEntries(doc).forEach((e,i)=>{
@@ -2239,22 +2248,679 @@ function renderPurchases(){legacyRenderPurchases();const body=document.getElemen
 /* ===================== تنظیم تعاملات و شروع ===================== */
 document.getElementById('accountTreeSearch')?.addEventListener('input',renderAccountTree);
 document.getElementById('ledgerRefresh')?.addEventListener('click',renderLedger);
-['ledgerGroup','ledgerKol','ledgerMoein','ledgerTafsil'].forEach((id,i)=>document.getElementById(id)?.addEventListener('change',()=>ledgerHierarchyChanged(i+1)));
+['ledgerGroup','ledgerKol','ledgerMoein'].forEach((id,i)=>document.getElementById(id)?.addEventListener('change',()=>ledgerHierarchyChanged(i+1)));
 document.getElementById('ledgerUp')?.addEventListener('click',()=>{const a=accountByCode(ledgerSelectedCode());if(a?.parentCode){renderLedgerSelect(a.parentCode);renderLedger();}});
 
 document.getElementById('ledgerLevel')?.addEventListener('change',updateLedgerByLevel);
+
+
+
+/* ===================== Scoped enhancements requested ===================== */
+const htmlSafe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const dateInRange = (date, from, to) => (!from || String(date || '') >= from) && (!to || String(date || '') <= to);
+const reportMonthNames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+
+/* Shared party detail migration: old account-tree details become party dimensions. */
+function migrateSharedPartyDetails(){
+  DB.meta = DB.meta || {};
+  DB.next = DB.next || {};
+  DB.parties = DB.parties || [];
+  DB.accounts = DB.accounts || [];
+  DB.documents = DB.documents || [];
+  let changed = false;
+  const cashAccountCodes = new Set((DB.cashAccounts || []).map(c => String(c.accountCode || '')).filter(Boolean));
+  // Cash/bank posting accounts may also be level 4 in older databases; never migrate or delete them.
+  const legacyAccounts = DB.accounts.filter(a => Number(a.level || 3) >= 4 && !cashAccountCodes.has(String(a.code)));
+  const legacyMap = new Map();
+  const nextPartyCode = () => {
+    let next = Math.max(1, Number(toLatin(DB.next.party || 100)) || 100);
+    while(DB.parties.some(p => String(p.code) === String(next))) next++;
+    DB.next.party = next + 1;
+    return String(next);
+  };
+  legacyAccounts.forEach(old => {
+    const parent = accountByCode(old.parentCode);
+    let person = old.partyCode ? DB.parties.find(p => String(p.code) === String(old.partyCode)) : null;
+    if(!person) person = DB.parties.find(p => String(p.name || '').trim() === String(old.name || '').trim());
+    if(!person){
+      const role = old.detailKind === 'receivable' ? 'مشتری' : old.detailKind === 'payable' ? 'تأمین‌کننده' : 'مشتری و تأمین‌کننده';
+      person = {code:nextPartyCode(),name:old.name || `تفصیلی ${old.code}`,role,phone:'',address:'',pageId:'',postalCode:'',notes:'انتقال‌یافته از تفصیلی قدیمی؛ اطلاعات تماس را تکمیل کنید.',active:true,legacyImported:true};
+      DB.parties.push(person);
+      changed = true;
+    }
+    legacyMap.set(String(old.code), {partyCode:String(person.code),parentCode:parent?.code||'',parentName:parent?.name||''});
+  });
+  if(legacyMap.size){
+    DB.documents.forEach(doc => documentEntries(doc).forEach(entry => {
+      const mapped = legacyMap.get(String(entry.accountCode));
+      if(!mapped || !mapped.parentCode) return;
+      entry.accountCode = mapped.parentCode;
+      entry.accountName = mapped.parentName;
+      entry.partyCode = mapped.partyCode;
+      changed = true;
+    }));
+    ['sales','purchases'].forEach(listName => (DB[listName] || []).forEach(item => {
+      const mapped = legacyMap.get(String(item.transactionAccountCode));
+      if(mapped && mapped.parentCode){item.transactionAccountCode=mapped.parentCode;item.transactionPartyCode=mapped.partyCode;changed=true;}
+    }));
+    const migratedCodes = new Set(legacyMap.keys());
+    DB.accounts = DB.accounts.filter(a => !migratedCodes.has(String(a.code)));
+    changed = true;
+  }
+  DB.parties.forEach(p => {
+    if(p.receivableAccountCode || p.payableAccountCode){p.receivableAccountCode=null;p.payableAccountCode=null;changed=true;}
+  });
+  DB.accounts.forEach(a => {
+    if((a.level || 1) !== 3) return;
+    const code = String(a.code);
+    const nonCashChildren = DB.accounts.some(child => String(child.parentCode) === code && !cashAccountCodes.has(String(child.code)));
+    const cashAccountItself = cashAccountCodes.has(code);
+    const hasCashChildren = DB.accounts.some(child => String(child.parentCode) === code && cashAccountCodes.has(String(child.code)));
+    const cashChildrenOnly = hasCashChildren && !nonCashChildren;
+    if((cashAccountItself || cashChildrenOnly) && !nonCashChildren) a.detailAccepting = false;
+    else if(typeof a.detailAccepting !== 'boolean') a.detailAccepting = nonCashChildren || (a.isPosting === false && !cashChildrenOnly);
+    const hasChildren = DB.accounts.some(child => String(child.parentCode) === code);
+    a.isPosting = cashAccountItself || (!a.detailAccepting && !hasChildren);
+  });
+  const migrationFlagWasSet = DB.meta.sharedPartyDetailsBuilt === true;
+  DB.meta.sharedPartyDetailsBuilt = true;
+  if(changed || !migrationFlagWasSet) saveDB();
+}
+
+/* Skip rebuilding old per-party subaccounts after the one-time conversion. */
+const _ensureAdvancedSchemaBase = ensureAdvancedSchema;
+ensureAdvancedSchema = function(){
+  _ensureAdvancedSchemaBase();
+  migrateSharedPartyDetails();
+  ensurePurchaseAllocations();
+};
+
+function accountAcceptsDetail(account){
+  return !!account && Number(account.level || 3) === 3 && account.detailAccepting === true;
+}
+function partyDetailAccount(partyCode,kind){
+  const rx = kind === 'receivable' ? /دریافتنی/ : /پرداختنی/;
+  return DB.accounts.find(a => Number(a.level || 3) === 3 && rx.test(a.name || '')) || null;
+}
+function partyBalance(party,kind,from,to){
+  const control = partyDetailAccount(party.code,kind);
+  if(!control) return 0;
+  let balance = 0;
+  (DB.documents || []).forEach(doc => {
+    if(!dateInRange(doc.date,from,to)) return;
+    documentEntries(doc).forEach(e => {
+      if(String(e.accountCode) !== String(control.code) || String(e.partyCode || '') !== String(party.code)) return;
+      balance += kind === 'receivable' ? (Number(e.debit)||0)-(Number(e.credit)||0) : (Number(e.credit)||0)-(Number(e.debit)||0);
+    });
+  });
+  return balance;
+}
+function accountLedgerTotals(accountCode,from,to,partyCode){
+  const account=accountByCode(accountCode),allowed=new Set(accountDescendants(accountCode));
+  let debit=0,credit=0,rows=[];
+  (DB.documents || []).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.no)-Number(b.no)).forEach(doc=>{
+    if(!dateInRange(doc.date,from,to)) return;
+    documentEntries(doc).forEach(entry=>{
+      const matchParty = partyCode && account && Number(account.level || 3) === 3
+        ? String(entry.accountCode)===String(accountCode) && String(entry.partyCode || '')===String(partyCode)
+        : allowed.has(String(entry.accountCode));
+      if(!matchParty) return;
+      debit += Number(entry.debit)||0; credit += Number(entry.credit)||0; rows.push({doc,entry});
+    });
+  });
+  const nature=accountNature(account),raw=debit-credit;
+  return {debit,credit,balance:raw,nature,naturalBalance:nature==='debit'?raw:-raw,rows};
+}
+function tafsilUnder(moeinCode){
+  const moein=accountByCode(moeinCode);
+  if(!moein) return [];
+  if(accountAcceptsDetail(moein)) return DB.parties.map(p=>({code:String(p.code),name:p.name,partyCode:String(p.code)}));
+  return [{code:'',name:'ثبت مستقیم روی معین'}];
+}
+
+/* Account tree now ends at the general-ledger (معین) level. */
+function renderAccountTree(){
+  const host=document.getElementById('accountTree');if(!host)return;
+  const q=(document.getElementById('accountTreeSearch')?.value||'').trim().toLowerCase();
+  const children=parent=>DB.accounts.filter(a=>Number(a.level||1)<4 && String(a.parentCode||'')===String(parent||''));
+  const renderNode=a=>{
+    const kids=children(a.code),matches=!q||String(a.code).toLowerCase().includes(q)||String(a.name).toLowerCase().includes(q);
+    const childHtml=kids.map(renderNode).join('');if(q&&!matches&&!childHtml)return '';
+    const actions=`<span class="tree-actions"><button class="btn btn-light btn-sm" onclick="event.stopPropagation();editAccountByCode('${htmlSafe(a.code)}')">ویرایش</button>${Number(a.level||1)<3?`<button class="btn btn-light btn-sm" onclick="event.stopPropagation();addChildAccount('${htmlSafe(a.code)}')">＋ زیرحساب</button>`:''}<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteAccountByCode('${htmlSafe(a.code)}')">حذف</button></span>`;
+    const status=Number(a.level||1)===3?(accountAcceptsDetail(a)?'<span class="status status-pending">تفصیلی‌پذیر</span>':'<span class="status status-paid">تفصیلی‌ناپذیر</span>'):(a.isPosting!==false?'<span class="status status-paid">قابل ثبت</span>':'<span class="status status-draft">تجمیعی</span>');
+    return `<details class="tree-node level-${a.level||3}" ${q?'open':(Number(a.level||1)<=2?'open':'')}><summary><span class="tree-code">${htmlSafe(a.code)}</span><span class="tree-name">${htmlSafe(a.name)}</span><span class="tree-level">${htmlSafe(ledgerLevelNames[a.level||1]||'معین')}</span>${status}${actions}</summary>${kids.length?`<div class="tree-children">${childHtml}</div>`:''}</details>`;
+  };
+  const roots=DB.accounts.filter(a=>!a.parentCode && Number(a.level||1)<=3).sort((a,b)=>String(a.code).localeCompare(String(b.code),'en'));
+  host.innerHTML=roots.map(renderNode).join('')||'<div class="tree-empty">حسابی تعریف نشده است.</div>';
+}
+function accountModalMarkup(edit){
+  const old=edit?accountByCode(window._editAccountCode):null;
+  const parents=DB.accounts.filter(a=>Number(a.level||1)<3&&(!edit||String(a.code)!==String(old?.code)));
+  const parentValue=old?.parentCode||window._accountParentCode||'',parent=parentValue?accountByCode(parentValue):null;
+  const level=old?(old.level||1):(parent?(parent.level||1)+1:1),hasDetails=false,accepts=old?accountAcceptsDetail(old):true;
+  return `<div class="field full"><label>حساب والد</label><select name="advParent" id="advParent"><option value="">— بدون والد (گروه اصلی) —</option>${parents.map(p=>`<option value="${htmlSafe(p.code)}" ${String(p.code)===String(parentValue)?'selected':''}>${htmlSafe(p.code)} - ${htmlSafe(p.name)} (${ledgerLevelNames[p.level||1]})</option>`).join('')}</select></div>
+  <div class="field"><label>کد حساب</label><input name="advCode" value="${htmlSafe(old?.code||'')}" placeholder="کد یکتا" required></div>
+  <div class="field"><label>نام حساب</label><input name="advName" value="${htmlSafe(old?.name||'')}" placeholder="نام حساب" required></div>
+  <div class="field full" id="detailModeField" style="display:${level===3?'block':'none'}"><label>وضعیت تفصیلی معین</label><select name="detailMode"><option value="yes" ${accepts?'selected':''}>تفصیلی‌پذیر — انتخاب از فهرست اشخاص</option><option value="no" ${!accepts?'selected':''}>تفصیلی‌ناپذیر — ثبت مستقیم روی معین</option></select><small class="muted">تفصیلی‌ها از بخش اشخاص انتخاب می‌شوند و زیرحساب جداگانه‌ای در کدینگ ساخته نمی‌شود.</small></div>
+  <div class="account-form-note" id="accountLevelNote">${old?`سطح فعلی: ${ledgerLevelNames[old.level||1]}`:'با انتخاب حساب والد، سطح حساب جدید به‌صورت خودکار تعیین می‌شود. حداکثر سطح کدینگ معین است.'}</div>`;
+}
+function submitAccountForm(){
+  const parentCode=document.getElementById('advParent').value,code=document.querySelector('[name="advCode"]').value.trim(),name=document.querySelector('[name="advName"]').value.trim();
+  const parent=parentCode?accountByCode(parentCode):null,level=parent?(Number(parent.level||1)+1):1;
+  const old=window._editAccountCode?accountByCode(window._editAccountCode):null,detailAccepting=level===3?(document.querySelector('[name="detailMode"]')?.value||'yes')!=='no':null;
+  if(!code||!name)throw new Error('کد و نام حساب الزامی است.');
+  if(level>3)throw new Error('حداکثر سطح حساب معین است؛ تفصیلی‌ها از بخش اشخاص انتخاب می‌شوند.');
+  if(DB.accounts.some(a=>String(a.code)===code&&String(a.code)!==String(window._editAccountCode)))throw new Error('کد حساب تکراری است.');
+  if(DB.accounts.some(a=>a.name===name&&String(a.code)!==String(window._editAccountCode)&&String(a.parentCode||'')===String(parentCode||'')))throw new Error('در این شاخه حسابی با این نام وجود دارد.');
+  if(old){
+    if(DB.accounts.some(x=>String(x.parentCode)===String(old.code)))throw new Error('حساب دارای زیرحساب است و تغییر سطح یا کد آن مجاز نیست.');
+    const oldCode=String(old.code);
+    DB.documents.forEach(d=>documentEntries(d).forEach(e=>{if(String(e.accountCode)===oldCode)e.accountCode=code;}));
+    DB.cashAccounts.forEach(c=>{if(String(c.accountCode)===oldCode)c.accountCode=code;});
+    old.code=code;old.name=name;old.parentCode=parentCode;old.level=level;
+    if(level===3)old.detailAccepting=detailAccepting;else delete old.detailAccepting;
+    old.isPosting=level===3?!detailAccepting:false;
+  }else{
+    const type=parent?.type||'دارایی';
+    const account={code,name,parentCode,level,type,group:parent?.group||name,isPosting:level===3?!detailAccepting:false,nature:parent?.nature||(['دارایی','هزینه'].includes(type)?'debit':'credit')};
+    if(level===3)account.detailAccepting=detailAccepting;
+    DB.accounts.push(account);
+  }
+  if(parent)parent.isPosting=false;
+  window._editAccountCode=null;window._accountParentCode=null;finishAdvancedSave();
+}
+
+/* Journal entry lines: account (معین) + optional person detail. */
+function addDocLineRow(accountCode,partyCode){
+  const host=document.getElementById('docLineRows');if(!host)return;
+  const row=document.createElement('div');row.className='doc-line-row';row.style.gridTemplateColumns='minmax(150px,1.3fr) minmax(140px,1.3fr) 1fr 1fr auto';
+  const cashCodes=new Set((DB.cashAccounts||[]).map(c=>String(c.accountCode||'')));
+  const accounts=[...moeinAccounts(),...DB.accounts.filter(a=>Number(a.level||3)>3&&cashCodes.has(String(a.code)))].sort((a,b)=>String(a.code).localeCompare(String(b.code),'en'));
+  const selected=accountCode?accountByCode(accountCode):null;
+  const selectedCode=selected&&(Number(selected.level||3)===3||cashCodes.has(String(selected.code)))?String(selected.code):(accounts[0]?.code||'');
+  const accountOpts=accounts.map(a=>`<option value="${htmlSafe(a.code)}" ${String(a.code)===String(selectedCode)?'selected':''}>${htmlSafe(a.code)} - ${htmlSafe(a.name)}${Number(a.level||3)>3?' (صندوق / بانک)':''}</option>`).join('');
+  row.innerHTML=`<select class="doc-moein" title="حساب معین">${accountOpts||'<option value="">معینی تعریف نشده</option>'}</select><select class="doc-account" title="تفصیلی شخص"></select><input class="doc-debit" type="text" inputmode="numeric" placeholder="بدهکار"><input class="doc-credit" type="text" inputmode="numeric" placeholder="بستانکار"><button type="button" class="btn btn-danger btn-sm">حذف</button>`;
+  const refreshParty=()=>{
+    const code=row.querySelector('.doc-moein').value,account=accountByCode(code),select=row.querySelector('.doc-account');
+    if(accountAcceptsDetail(account)){
+      select.innerHTML='<option value="">انتخاب شخص / تفصیلی</option>'+DB.parties.map(p=>`<option value="${htmlSafe(p.code)}">${htmlSafe(p.code)} - ${htmlSafe(p.name)}</option>`).join('');
+      select.disabled=false;select.required=true;if(partyCode&&DB.parties.some(p=>String(p.code)===String(partyCode)))select.value=String(partyCode);
+    }else{
+      const isCash=cashCodes.has(String(code));
+      select.innerHTML=`<option value="">${isCash?'حساب نقدی / بانکی مستقل':'ثبت مستقیم روی معین'}</option>`;select.disabled=true;select.required=false;
+    }
+  };
+  row.querySelector('button').onclick=()=>{row.remove();updateDocTotals();};
+  row.querySelectorAll('input').forEach(input=>input.addEventListener('input',()=>{formatMoneyInput(input);updateDocTotals();}));
+  row.querySelector('.doc-moein').addEventListener('change',()=>{partyCode=null;refreshParty();});
+  host.appendChild(row);refreshParty();
+}
+function submitManualForm(){
+  const date=normalizeDate(document.querySelector('[name="docDate"]').value),desc=document.querySelector('[name="docDesc"]').value.trim();
+  if(!dateValid(date))throw new Error('تاریخ باید به فرمت 1404/08/28 باشد.');
+  const entries=[];let debit=0,credit=0;
+  document.querySelectorAll('.doc-line-row').forEach(row=>{
+    const code=row.querySelector('.doc-moein')?.value,partyCode=row.querySelector('.doc-account')?.value||null;
+    const dr=numeric(row.querySelector('.doc-debit').value),cr=numeric(row.querySelector('.doc-credit').value),account=accountByCode(code);
+    if(dr<0||cr<0||(dr>0&&cr>0))throw new Error('در هر ردیف فقط یکی از ستون‌های بدهکار یا بستانکار را پر کنید.');
+    if(dr||cr){
+      const isCashPosting=!!account&&DB.cashAccounts.some(c=>String(c.accountCode||'')===String(account.code));
+      if(!account||(Number(account.level||3)!==3&&!isCashPosting))throw new Error('برای هر ردیف یک حساب معین یا حساب نقدی / بانکی انتخاب کنید.');
+      if(accountAcceptsDetail(account)&&!partyCode)throw new Error(`برای حساب «${account.name}» انتخاب شخص / تفصیلی الزامی است.`);
+      if(!accountAcceptsDetail(account)&&partyCode)throw new Error('این معین تفصیلی‌پذیر نیست؛ ثبت مستقیم انجام می‌شود.');
+      entries.push({accountCode:account.code,accountName:account.name,partyCode:partyCode||null,debit:dr,credit:cr});debit+=dr;credit+=cr;
+    }
+  });
+  if(entries.length<2)throw new Error('سند باید حداقل دو ردیف داشته باشد.');
+  if(Math.abs(debit-credit)>0.01)throw new Error('جمع بدهکار و بستانکار برابر نیست.');
+  if(currentModal==='manualEdit'&&window._editDocNo!=null){
+    const idx=DB.documents.findIndex(d=>Number(d.no)===Number(window._editDocNo));if(idx<0)throw new Error('سند برای ویرایش پیدا نشد.');
+    const old=DB.documents[idx];if(old.source&&old.source!=='سند دستی')throw new Error('فقط اسناد دستی قابل ویرایش هستند.');
+    applyManualCashImpact(documentEntries(old),-1);DB.documents[idx]={...old,date,desc:desc||'سند دستی',entries,amount:debit,source:'سند دستی'};applyManualCashImpact(entries,1);window._editDocNo=null;
+  }else{addMultiDocument(date,desc||'سند دستی',entries,'سند دستی');applyManualCashImpact(entries,1);}
+  finishAdvancedSave();
+}
+
+/* Invoice account detail is a person selection when the selected Moein accepts details. */
+function selectedInvoiceAccount(){
+  const account=accountByCode(document.querySelector('[name="invMoein"]')?.value);
+  if(!account||Number(account.level||3)!==3)throw new Error('حساب معین فاکتور را انتخاب کنید.');
+  return account;
+}
+function selectedInvoicePartyCode(account,defaultPartyCode){
+  if(!accountAcceptsDetail(account))return null;
+  const code=document.querySelector('[name="invTafsil"]')?.value||defaultPartyCode||'';
+  if(!code||!DB.parties.some(p=>String(p.code)===String(code)))throw new Error(`برای حساب «${account.name}» انتخاب شخص / تفصیلی الزامی است.`);
+  return String(code);
+}
+function submitSaleForm(){
+  const editing=currentModal==='saleEdit',old=editing?DB.sales.find(x=>String(x.no)===String(window._editInvoiceNo)):null;
+  if(editing&&!old)throw new Error('فاکتور فروش برای ویرایش پیدا نشد.');
+  const person=DB.parties.find(p=>p.code===(document.querySelector('[name="invParty"]')?.value||'')),date=normalizeDate(document.querySelector('[name="invDate"]')?.value||'');
+  if(!person)throw new Error('مشتری انتخاب نشده است.');if(!dateValid(date))throw new Error('تاریخ باید به فرمت 1404/08/28 باشد.');
+  const lines=collectInvoiceLines();if(!lines.length)throw new Error('حداقل یک کالای معتبر با تعداد و فی وارد کنید.');
+  const total=lines.reduce((n,l)=>n+l.total,0);if(editing&&invoicePaidAmount(old.no)>total)throw new Error('مبلغ فاکتور نمی‌تواند از مبلغ دریافت‌شده کمتر باشد.');
+  for(const line of lines){const prior=editing?(old.items||[{productCode:old.productCode,qty:old.qty}]).filter(x=>x.productCode===line.productCode).reduce((n,x)=>n+Number(x.qty||0),0):0;const available=Number(line.product.stock||0)+prior;if(available<line.qty&&!confirm(`موجودی «${line.productName}» کافی نیست (موجودی قابل استفاده: ${fa(available)}). ادامه می‌دهید؟`))return;}
+  const no=editing?String(old.no):String(DB.next.sale++);
+  if(editing){(old.items?.length?old.items:[{productCode:old.productCode,qty:old.qty}]).forEach(it=>{const p=DB.products.find(x=>x.code===it.productCode);if(p)p.stock=Number(p.stock||0)+Number(it.qty||0);});DB.stockMovements=DB.stockMovements.filter(m=>!(String(m.sourceNo)===no&&String(m.id).startsWith('S-')));}
+  let costTotal=0;lines.forEach((line,i)=>{const unitCost=Number(line.product.avgCost)||0;costTotal+=unitCost*line.qty;line.product.stock=Number(line.product.stock||0)-line.qty;DB.stockMovements.push({id:'S-'+no+'-'+i,productCode:line.productCode,date,type:'sale',qty:line.qty,unitCost,sourceNo:no});});
+  const items=lines.map(l=>({productCode:l.productCode,productName:l.productName,qty:l.qty,price:l.price,total:l.total})),first=items[0],revenue=selectedInvoiceAccount(),revenuePartyCode=selectedInvoicePartyCode(revenue,person.code);
+  const invoice={...(old||{}),no,partyCode:person.code,partyName:person.name,productCode:first.productCode,productName:items.length>1?(first.productName+' و '+(items.length-1)+' قلم دیگر'):first.productName,qty:items.reduce((n,x)=>n+x.qty,0),price:first.price,date,total,costTotal,items,transactionAccountCode:revenue.code,transactionPartyCode:revenuePartyCode};
+  if(editing)DB.sales[DB.sales.findIndex(x=>String(x.no)===no)]=invoice;else DB.sales.unshift(invoice);
+  const ar=partyDetailAccount(person.code,'receivable'),inventory=accountByName('موجودی کالا / خرید')||ensurePostingAccount('موجودی کالا / خرید','دارایی'),cogs=accountByName('بهای تمام‌شده کالای فروش‌رفته')||ensurePostingAccount('بهای تمام‌شده کالای فروش‌رفته','هزینه');
+  const entries=[{accountCode:ar?.code,accountName:ar?.name||'حساب‌های دریافتنی',debit:total,credit:0,partyCode:person.code},{accountCode:revenue.code,accountName:revenue.name,debit:0,credit:total,partyCode:revenuePartyCode}];
+  if(costTotal>0)entries.push({accountCode:cogs.code,accountName:cogs.name,debit:costTotal,credit:0},{accountCode:inventory.code,accountName:inventory.name,debit:0,credit:costTotal});
+  replaceSourceDocument('فاکتور فروش',no,date,`ثبت فروش کالا - فاکتور ${no}`,entries);window._editInvoiceNo=null;finishAdvancedSave();
+}
+function submitPurchaseForm(){
+  const editing=currentModal==='purchaseEdit',old=editing?DB.purchases.find(x=>String(x.no)===String(window._editInvoiceNo)):null;
+  if(editing&&!old)throw new Error('فاکتور خرید برای ویرایش پیدا نشد.');
+  const person=DB.parties.find(p=>p.code===(document.querySelector('[name="invParty"]')?.value||'')),date=normalizeDate(document.querySelector('[name="invDate"]')?.value||'');
+  if(!person)throw new Error('تأمین‌کننده انتخاب نشده است.');if(!dateValid(date))throw new Error('تاریخ باید به فرمت 1404/08/28 باشد.');
+  const lines=collectInvoiceLines();if(!lines.length)throw new Error('حداقل یک کالای معتبر با تعداد و فی وارد کنید.');
+  const total=lines.reduce((n,l)=>n+l.total,0),no=editing?String(old.no):String(DB.next.purchase++),paidOnOld=editing?purchasePaidAmount(old.no):0;
+  if(editing&&paidOnOld>total)throw new Error('مبلغ فاکتور خرید نمی‌تواند از پرداخت تخصیص‌یافته به آن کمتر باشد.');
+  if(editing&&paidOnOld>0&&String(old.partyCode)!==String(person.code))throw new Error('تأمین‌کننده فاکتوری که پرداخت تخصیص‌یافته دارد قابل تغییر نیست؛ ابتدا پرداخت مرتبط را اصلاح کنید.');
+  if(editing){const oldItems=old.items?.length?old.items:[{productCode:old.productCode,qty:old.qty}],codes=[...new Set([...oldItems.map(x=>x.productCode),...lines.map(x=>x.productCode)])];if(DB.sales.some(x=>String(x.date)>=String(old.date)&&((x.items||[{productCode:x.productCode}]).some(it=>codes.includes(it.productCode)))))throw new Error('این خرید مبنای بهای تمام‌شده فروش‌های بعدی است؛ ابتدا فاکتورهای فروش مرتبط را اصلاح کنید.');oldItems.forEach(it=>{const p=DB.products.find(x=>x.code===it.productCode);if(p)p.stock=Number(p.stock||0)-Number(it.qty||0);});DB.stockMovements=DB.stockMovements.filter(m=>!(String(m.sourceNo)===no&&String(m.id).startsWith('P-')));}
+  lines.forEach((line,i)=>{const p=line.product;p.stock=Number(p.stock||0)+line.qty;DB.stockMovements.push({id:'P-'+no+'-'+i,productCode:line.productCode,date,type:'purchase',qty:line.qty,unitCost:line.price,sourceNo:no});});
+  const items=lines.map(l=>({productCode:l.productCode,productName:l.productName,qty:l.qty,price:l.price,total:l.total})),first=items[0],purchaseAccount=selectedInvoiceAccount(),purchasePartyCode=selectedInvoicePartyCode(purchaseAccount,person.code);
+  const invoice={...(old||{}),no,partyCode:person.code,partyName:person.name,productCode:first.productCode,productName:items.length>1?(first.productName+' و '+(items.length-1)+' قلم دیگر'):first.productName,qty:items.reduce((n,x)=>n+x.qty,0),price:first.price,date,total,items,transactionAccountCode:purchaseAccount.code,transactionPartyCode:purchasePartyCode};
+  if(editing)DB.purchases[DB.purchases.findIndex(x=>String(x.no)===no)]=invoice;else DB.purchases.unshift(invoice);
+  const affected=[...new Set([...(old?.items||(old?[{productCode:old.productCode}]:[])).map(x=>x.productCode),...items.map(x=>x.productCode)])];
+  affected.forEach(code=>{const p=DB.products.find(x=>x.code===code);if(!p)return;let qty=0,cost=0;DB.purchases.forEach(b=>{const its=b.items?.length?b.items:[{productCode:b.productCode,qty:b.qty,price:b.price}];its.filter(it=>it.productCode===code).forEach(it=>{qty+=Number(it.qty)||0;cost+=(Number(it.qty)||0)*(Number(it.price)||0);});});if(qty)p.avgCost=cost/qty;});
+  const ap=partyDetailAccount(person.code,'payable');
+  replaceSourceDocument('فاکتور خرید',no,date,`ثبت خرید کالا - فاکتور ${no}`,[{accountCode:purchaseAccount.code,accountName:purchaseAccount.name,debit:total,credit:0,partyCode:purchasePartyCode},{accountCode:ap?.code,accountName:ap?.name||'حساب‌های پرداختنی',debit:0,credit:total,partyCode:person.code}]);
+  window._editInvoiceNo=null;finishAdvancedSave();
+}
+
+/* Purchase invoice settlement by payment, mirroring receipt-to-sales allocation. */
+function purchasePaidAmount(no){return (DB.payments||[]).reduce((sum,p)=>sum+(p.allocations||[]).filter(a=>String(a.invoiceNo)===String(no)).reduce((n,a)=>n+(Number(a.amount)||0),0),0);}
+function purchaseOutstanding(inv){return Math.max(0,(Number(inv.total)||Number(inv.qty)*Number(inv.price))-purchasePaidAmount(inv.no));}
+function outstandingPurchasesForParty(partyCode){return DB.purchases.filter(p=>String(p.partyCode)===String(partyCode)&&purchaseOutstanding(p)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.no).localeCompare(String(b.no)));}
+function ensurePurchaseAllocations(){
+  DB.meta=DB.meta||{};if(DB.meta.purchaseAllocationsBuilt)return;
+  (DB.payments||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(payment=>{
+    if(Array.isArray(payment.allocations))return;
+    const party=DB.parties.find(p=>String(p.code)===String(payment.partyCode)||p.name===payment.party);
+    if(party&&!payment.partyCode)payment.partyCode=party.code;
+    let left=Number(payment.amount)||0;payment.allocations=[];
+    if(party)outstandingPurchasesForParty(party.code).forEach(inv=>{if(left<=0)return;const take=Math.min(purchaseOutstanding(inv),left);if(take>0){payment.allocations.push({invoiceNo:inv.no,amount:take});left-=take;}});
+    payment.unallocated=left;
+  });
+  DB.meta.purchaseAllocationsBuilt=true;saveDB();
+}
+function refreshPaymentInvoiceOptions(){
+  const partySelect=document.querySelector('#modalFields select[name="f0"]'),select=document.getElementById('paymentInvoiceSelect');if(!select||!partySelect)return;
+  const party=DB.parties.find(p=>p.name===partySelect.value||String(p.code)===String(partySelect.value));
+  const invoices=party?outstandingPurchasesForParty(party.code):[];
+  select.innerHTML=invoices.map(inv=>`<option value="${htmlSafe(inv.no)}">${htmlSafe(inv.no)} | ${htmlSafe(inv.date)} | مانده: ${fa(purchaseOutstanding(inv))} ریال</option>`).join('');
+}
+function submitPaymentForm(form){
+  const value=n=>form.querySelector(`[name="f${n}"]`)?.value||'';
+  const party=DB.parties.find(p=>p.name===value(0)||String(p.code)===String(value(0))),date=normalizeDate(value(1)),amount=numeric(value(5)),cashName=value(3)||'صندوق اصلی';
+  if(!party)throw new Error('شخص پرداخت انتخاب نشده است.');if(!dateValid(date))throw new Error('تاریخ باید به فرمت 1404/08/28 باشد.');if(amount<=0)throw new Error('مبلغ باید بیشتر از صفر باشد.');
+  const cash=findCashByName(cashName);if(cash&&cash.balance<amount&&!confirm('مانده این حساب کافی نیست. ادامه می‌دهید؟'))return;
+  let invoices=[...(document.getElementById('paymentInvoiceSelect')?.selectedOptions||[])].map(o=>DB.purchases.find(x=>String(x.no)===String(o.value))).filter(x=>x&&String(x.partyCode)===String(party.code));
+  if(!invoices.length)invoices=outstandingPurchasesForParty(party.code);
+  let remaining=amount;const allocations=[];
+  invoices.forEach(inv=>{if(remaining<=0)return;const take=Math.min(purchaseOutstanding(inv),remaining);if(take>0){allocations.push({invoiceNo:inv.no,amount:take});remaining-=take;}});
+  const cashCode=cashAccountCode(cashName),ap=partyDetailAccount(party.code,'payable'),no=`پرداخت ${String(DB.next.payment++).padStart(4,'0')}`;
+  DB.payments.unshift({no,party:party.name,partyCode:party.code,date,account:ap?.name||'حساب‌های پرداختنی',cashAccount:cashName,method:'نقدی',amount,desc:value(6)||'',allocations,unallocated:remaining});
+  adjustCash(cashName,-amount);
+  addMultiDocument(date,`ثبت پرداخت به ${party.name} - ${no}`,[{accountCode:ap?.code,accountName:ap?.name||'حساب‌های پرداختنی',debit:amount,credit:0,partyCode:party.code},{accountCode:cashCode,accountName:cashName,debit:0,credit:amount}],'پرداخت',no);
+  finishAdvancedSave();
+}
+
+/* Party and product edit forms, with mandatory person fields. */
+let _editPartyCode=null,_editProductCode=null;
+function openPartyProductModal(type){
+  const edit=type==='partyEdit'||type==='productEdit',isParty=type==='party'||type==='partyEdit';
+  const item=edit?(isParty?DB.parties.find(p=>String(p.code)===String(_editPartyCode)):DB.products.find(p=>String(p.code)===String(_editProductCode))):null;
+  if(edit&&!item){toast('رکورد موردنظر برای ویرایش پیدا نشد.');return;}
+  currentModal=type;
+  document.getElementById('modalTitle').textContent=isParty?(edit?'ویرایش شخص':'تعریف شخص جدید'):(edit?'ویرایش کالا / خدمت':'تعریف کالای جدید');
+  if(isParty){
+    document.getElementById('modalFields').innerHTML=`
+      <div class="field"><label>نام شخص / شرکت *</label><input name="partyName" value="${htmlSafe(item?.name||'')}" required></div>
+      <div class="field"><label>نقش *</label><select name="partyRole" required><option value="">انتخاب نقش</option>${['مشتری','تأمین‌کننده','مشتری و تأمین‌کننده'].map(r=>`<option ${item?.role===r?'selected':''}>${r}</option>`).join('')}</select></div>
+      <div class="field"><label>شماره تماس *</label><input name="partyPhone" value="${htmlSafe(item?.phone||'')}" required></div>
+      <div class="field"><label>آدرس *</label><input name="partyAddress" value="${htmlSafe(item?.address||'')}" required></div>
+      <div class="field"><label>آیدی پیج *</label><input name="partyPageId" value="${htmlSafe(item?.pageId||'')}" required></div>
+      <div class="field"><label>کد پستی *</label><input name="partyPostalCode" value="${htmlSafe(item?.postalCode||'')}" required></div>
+      <div class="field full"><label>توضیحات *</label><textarea name="partyNotes" rows="2" required>${htmlSafe(item?.notes||'')}</textarea></div>
+      <div class="field"><label>کد شخص</label><input value="${htmlSafe(item?.code||DB.next.party)}" readonly></div>
+      <div class="field"><label>وضعیت</label><input value="${edit?'فعال':'فعال پس از ثبت'}" readonly></div>`;
+  }else{
+    const units=['عدد','دستگاه','کیلوگرم','گرم','متر','بسته','کارتن','ساعت','خدمت'];
+    const unitOptions=[...new Set([...units,item?.unit].filter(Boolean))].map(u=>`<option ${item?.unit===u?'selected':''}>${htmlSafe(u)}</option>`).join('');
+    document.getElementById('modalFields').innerHTML=`
+      <div class="field"><label>نام کالا / خدمت *</label><input name="productName" value="${htmlSafe(item?.name||'')}" required></div>
+      <div class="field"><label>واحد *</label><select name="productUnit" required>${unitOptions}</select></div>
+      <div class="field"><label>کد کالا</label><input value="${htmlSafe(item?.code||DB.next.product)}" readonly></div>
+      <div class="field"><label>${edit?'موجودی فعلی':'موجودی اولیه'}</label><input name="productStock" type="number" min="0" step="any" value="${Number(item?.stock||0)}" ${edit?'readonly':''} required></div>
+      ${edit?'<div class="field full"><small class="muted">موجودی کالای دارای گردش از روی فاکتورها و کاردکس محاسبه می‌شود و در ویرایش مشخصات قابل تغییر نیست.</small></div>':''}`;
+  }
+  document.getElementById('modalBackdrop').classList.add('show');
+}
+const _openModalBase = openModal;
+openModal = function(type){
+  if(['party','partyEdit','product','productEdit'].includes(type))return openPartyProductModal(type);
+  _openModalBase(type);
+  if(type==='payment'){
+    const wrap=document.createElement('div');wrap.className='field full';wrap.innerHTML='<label>تخصیص پرداخت به فاکتورهای خرید (برای انتخاب چند فاکتور Ctrl را نگه دارید)</label><select id="paymentInvoiceSelect" class="invoice-options" multiple></select><small class="muted">در صورت عدم انتخاب، مبلغ به‌صورت خودکار از قدیمی‌ترین فاکتورهای باز همان تأمین‌کننده تسویه می‌شود.</small>';
+    document.getElementById('modalFields').appendChild(wrap);
+    document.querySelector('#modalFields select[name="f0"]')?.addEventListener('change',refreshPaymentInvoiceOptions);refreshPaymentInvoiceOptions();
+  }
+  if(['sale','purchase','saleEdit','purchaseEdit'].includes(type)){
+    const partySelect=document.querySelector('[name="invParty"]'),moeinSelect=document.querySelector('[name="invMoein"]'),detailSelect=document.querySelector('[name="invTafsil"]');
+    const old=(type==='saleEdit'?DB.sales:type==='purchaseEdit'?DB.purchases:[]).find(x=>String(x.no)===String(window._editInvoiceNo));
+    const sync=()=>{
+      const account=accountByCode(moeinSelect?.value),field=detailSelect?.closest('.field');
+      if(field)field.style.display=accountAcceptsDetail(account)?'block':'none';
+      if(detailSelect){detailSelect.required=accountAcceptsDetail(account);if(accountAcceptsDetail(account)){const preferred=old?.transactionPartyCode||partySelect?.value||old?.partyCode||'';if(preferred&&[...detailSelect.options].some(o=>String(o.value)===String(preferred)))detailSelect.value=String(preferred);}}
+    };
+    partySelect?.addEventListener('change',()=>{const account=accountByCode(moeinSelect?.value);if(accountAcceptsDetail(account)&&detailSelect&&[...detailSelect.options].some(o=>String(o.value)===String(partySelect.value)))detailSelect.value=partySelect.value;});
+    moeinSelect?.addEventListener('change',sync);sync();
+  }
+};
+
+/* Handle custom form submissions before the legacy generic submit branch. */
+document.getElementById('demoForm').addEventListener('submit',e=>{
+  if(!['party','partyEdit','product','productEdit'].includes(currentModal))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const form=e.target;
+  const val=name=>form.querySelector(`[name="${name}"]`)?.value?.trim()||'';
+  if(currentModal==='party'||currentModal==='partyEdit'){
+    const required=['partyName','partyRole','partyPhone','partyAddress','partyPageId','partyPostalCode','partyNotes'];
+    if(required.some(name=>!val(name))){toast('تمام فیلدهای شخص الزامی هستند؛ آدرس را نیز وارد کنید.');return;}
+    const data={name:val('partyName'),role:val('partyRole'),phone:val('partyPhone'),address:val('partyAddress'),pageId:val('partyPageId'),postalCode:val('partyPostalCode'),notes:val('partyNotes'),active:true};
+    if(currentModal==='partyEdit'){
+      const old=DB.parties.find(p=>String(p.code)===String(_editPartyCode));if(!old){toast('شخص برای ویرایش پیدا نشد.');return;}
+      Object.assign(old,data);
+      DB.sales.forEach(x=>{if(String(x.partyCode)===String(old.code))x.partyName=old.name;});DB.purchases.forEach(x=>{if(String(x.partyCode)===String(old.code))x.partyName=old.name;});
+      DB.receipts.forEach(x=>{if(String(x.partyCode)===String(old.code))x.party=old.name;});DB.payments.forEach(x=>{if(String(x.partyCode)===String(old.code))x.party=old.name;});
+    }else DB.parties.unshift({code:String(DB.next.party++),...data});
+    _editPartyCode=null;
+  }else{
+    const name=val('productName'),unit=val('productUnit'),stock=Number(form.querySelector('[name="productStock"]')?.value);
+    if(!name||!unit||!Number.isFinite(stock)||stock<0){toast('نام، واحد و موجودی معتبر الزامی است.');return;}
+    if(currentModal==='productEdit'){
+      const product=DB.products.find(p=>String(p.code)===String(_editProductCode));if(!product){toast('کالا برای ویرایش پیدا نشد.');return;}product.name=name;product.unit=unit;
+    }else DB.products.unshift({code:String(DB.next.product++),name,unit,stock,stockBase:stock,avgCost:0});
+    _editProductCode=null;
+  }
+  saveDB();closeModal();form.reset();renderAll();toast(currentModal.endsWith('Edit')?'ویرایش با موفقیت ذخیره شد':'اطلاعات با موفقیت ثبت شد');
+},true);
+function editParty(code){_editPartyCode=String(code);openModal('partyEdit');}
+function editProduct(code){_editProductCode=String(code);openModal('productEdit');}
+function renderParties(){
+  const body=document.getElementById('partyRows');if(!body)return;
+  body.innerHTML=DB.parties.map(p=>{const receivable=partyBalance(p,'receivable'),payable=partyBalance(p,'payable');return `<tr><td><div class="person"><span class="mini-avatar">${htmlSafe(String(p.name||'?').slice(0,1))}</span><b>${htmlSafe(p.name)}</b></div></td><td class="amount">${htmlSafe(p.code)}</td><td>${htmlSafe(p.role||'—')}</td><td>${htmlSafe(p.phone||'—')}</td><td>${htmlSafe(p.address||'—')}</td><td><span class="status status-paid">فعال</span></td><td><b>طلب: ${fa(receivable)}</b><br><b>بدهی: ${fa(payable)}</b></td><td><button class="btn btn-light btn-sm" onclick="showPartyLedger('${htmlSafe(p.code)}')">گردش حساب</button></td><td><button class="btn btn-light btn-sm" onclick="editParty('${htmlSafe(p.code)}')">ویرایش</button> <button class="btn btn-danger btn-sm" onclick="deleteParty('${htmlSafe(p.code)}')">حذف</button></td></tr>`;}).join('')||'<tr><td colspan="9" class="empty-state">شخصی ثبت نشده است.</td></tr>';
+}
+function renderProducts(){
+  const body=document.getElementById('productRows');if(!body)return;
+  body.innerHTML=DB.products.map(p=>`<tr><td>${htmlSafe(p.code)}</td><td><b>${htmlSafe(p.name)}</b></td><td>${htmlSafe(p.unit||'عدد')}</td><td class="amount">${fa(p.stock)}</td><td><button class="btn btn-light btn-sm cardex-btn" onclick="showProductCardex('${htmlSafe(p.code)}')">کاردکس</button><button class="btn btn-light btn-sm" onclick="editProduct('${htmlSafe(p.code)}')">ویرایش</button><button class="btn btn-danger btn-sm" onclick="deleteProduct('${htmlSafe(p.code)}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty-state">کالایی تعریف نشده است.</td></tr>';
+}
+
+/* Payments and purchases render allocation balances. */
+function renderPayments(){
+  const body=document.getElementById('paymentRows');if(!body)return;
+  body.innerHTML=DB.payments.map(p=>{const allocation=(p.allocations||[]).map(a=>`${htmlSafe(a.invoiceNo)}: ${fa(a.amount)}`).join('، ')||'—';const unallocated=Number(p.unallocated)||0;return `<tr><td>${htmlSafe(p.no)}</td><td>${htmlSafe(p.party)}</td><td>${htmlSafe(p.date)}</td><td>${htmlSafe(p.account)}</td><td>${htmlSafe(p.method||'نقدی')}</td><td class="amount">${fa(p.amount)}</td><td>${allocation}${unallocated?`<br><small class="muted">تخصیص‌نیافته: ${fa(unallocated)}</small>`:''}</td><td>${htmlSafe(p.desc||'—')}</td><td><button class="btn btn-danger btn-sm" onclick="deletePayment('${htmlSafe(p.no)}')">حذف</button></td></tr>`;}).join('')||'<tr><td colspan="9" class="empty-state">پرداختی ثبت نشده است.</td></tr>';
+}
+function renderPurchases(){
+  const body=document.getElementById('purchaseRows');if(!body)return;
+  body.innerHTML=DB.purchases.map((p,i)=>{const paid=purchasePaidAmount(p.no),due=purchaseOutstanding(p);return `<tr><td>${i+1}</td><td>${htmlSafe(p.no)}</td><td>${htmlSafe(p.partyCode||'—')}</td><td>${htmlSafe(p.partyName||'—')}</td><td>${htmlSafe(p.productName||'—')}</td><td>${fa(p.qty)}</td><td class="amount">${fa(p.price)}</td><td class="amount">${fa(p.total||p.qty*p.price)}</td><td class="amount">${fa(paid)}</td><td class="amount">${fa(due)}</td><td>${htmlSafe(p.date)}</td><td><button class="btn btn-light btn-sm" onclick="editInvoice('purchase','${htmlSafe(p.no)}')">ویرایش</button> <button class="btn btn-light btn-sm" onclick="printInvoice('purchase','${htmlSafe(p.no)}')">PDF</button> <button class="btn btn-danger btn-sm" onclick="deletePurchase('${htmlSafe(p.no)}')">حذف</button></td></tr>`;}).join('')||'<tr><td colspan="12" class="empty-state">فاکتور خریدی ثبت نشده است.</td></tr>';
+}
+const _legacyDeletePurchase = deletePurchase;
+deletePurchase = function(no){
+  if(DB.payments.some(p=>(p.allocations||[]).some(a=>String(a.invoiceNo)===String(no)))){toast('برای این فاکتور پرداخت تخصیص یافته است؛ ابتدا پرداخت مرتبط را حذف کنید.');return;}
+  _legacyDeletePurchase(no);
+};
+
+/* Account browsing: person dimension is selected separately from the account tree. */
+function ledgerSelectedCode(){return document.getElementById('ledgerMoein')?.value||document.getElementById('ledgerKol')?.value||document.getElementById('ledgerGroup')?.value||'';}
+function renderLedgerSelect(preferredCode,preferredParty){
+  const selected=preferredCode||document.getElementById('ledgerAccountSelect')?.value||ledgerSelectedCode()||DB.accounts.find(a=>Number(a.level||1)===1)?.code||'';
+  const account=selected?accountByCode(selected):null,chain=[];let current=account;while(current){chain.unshift(current);current=current.parentCode?accountByCode(current.parentCode):null;}
+  const group=chain.find(a=>Number(a.level||1)===1)?.code||'',kol=chain.find(a=>Number(a.level||1)===2)?.code||'',moein=chain.find(a=>Number(a.level||1)===3)?.code||'';
+  fillLedgerSelect('ledgerGroup',DB.accounts.filter(a=>Number(a.level||1)===1),'انتخاب گروه',group);
+  fillLedgerSelect('ledgerKol',group?ledgerChildren(group,2):[],'همه حساب‌های کل',kol);
+  fillLedgerSelect('ledgerMoein',kol?ledgerChildren(kol,3):[],'همه حساب‌های معین',moein);
+  const tafsil=document.getElementById('ledgerTafsil'),field=tafsil?.closest('.field'),existingParty=tafsil?.value||'',moeinAccount=moein?accountByCode(moein):null;
+  if(tafsil){
+    const personMode=accountAcceptsDetail(moeinAccount),cashCodes=new Set((DB.cashAccounts||[]).map(c=>String(c.accountCode||'')));
+    const cashChildren=moein?DB.accounts.filter(a=>Number(a.level||3)>3&&String(a.parentCode)===String(moein)&&cashCodes.has(String(a.code))):[];
+    const show=personMode||cashChildren.length>0;
+    if(field)field.style.display=show?'block':'none';
+    const label=field?.querySelector('label');if(label)label.textContent=personMode?'شخص / تفصیلی':'حساب نقدی / بانکی';
+    tafsil.innerHTML=personMode?'<option value="">همه اشخاص / تفصیلی‌ها</option>'+DB.parties.map(p=>`<option value="${htmlSafe(p.code)}">${htmlSafe(p.code)} - ${htmlSafe(p.name)}</option>`).join(''):cashChildren.length?'<option value="">همه حساب‌های نقدی / بانکی</option>'+cashChildren.map(a=>`<option value="${htmlSafe(a.code)}">${htmlSafe(a.code)} - ${htmlSafe(a.name)}</option>`).join(''):'<option value="">بدون تفصیلی</option>';
+    const wanted=preferredParty!==undefined?preferredParty:existingParty;if(wanted&&[...tafsil.options].some(o=>String(o.value)===String(wanted)))tafsil.value=String(wanted);
+  }
+  document.getElementById('ledgerAccountSelect').value=selected||'';document.getElementById('ledgerLevel').value=account?.level||'all';
+}
+function ledgerHierarchyChanged(level){
+  const group=document.getElementById('ledgerGroup').value,kol=document.getElementById('ledgerKol').value,moein=document.getElementById('ledgerMoein').value;
+  if(level===1){fillLedgerSelect('ledgerKol',group?ledgerChildren(group,2):[],'همه حساب‌های کل','');fillLedgerSelect('ledgerMoein',[],'همه حساب‌های معین','');}
+  else if(level===2){fillLedgerSelect('ledgerMoein',kol?ledgerChildren(kol,3):[],'همه حساب‌های معین','');}
+  const code=ledgerSelectedCode();renderLedgerSelect(code,'');renderLedger();
+}
+function getMoeinTafsil(accountCode,partyCode){
+  const account=accountByCode(accountCode),party=partyCode?DB.parties.find(p=>String(p.code)===String(partyCode)):null;
+  if(account&&Number(account.level||3)>3){const parent=accountByCode(account.parentCode);return {moein:parent?`${parent.code} - ${parent.name}`:'—',tafsil:`${account.code} - ${account.name}`};}
+  return {moein:account?`${account.code} - ${account.name}`:'—',tafsil:party?`${party.code} - ${party.name}`:'—'};
+}
+let ledgerSortState={key:'date',direction:1};
+let ledgerRenderedRows=[];
+function compareLedgerValues(a,b,key){
+  if(key==='no'){const na=Number(toLatin(a.no)),nb=Number(toLatin(b.no));if(Number.isFinite(na)&&Number.isFinite(nb))return na-nb;}
+  if(['debit','credit','balance'].includes(key))return (Number(a[key])||0)-(Number(b[key])||0);
+  return String(a[key]??'').localeCompare(String(b[key]??''),'fa');
+}
+function renderLedger(){
+  const code=document.getElementById('ledgerAccountSelect')?.value,body=document.getElementById('ledgerRows');if(!body)return;
+  if(!code){body.innerHTML='<tr><td colspan="9" class="empty-state">ابتدا حسابی را انتخاب کنید.</td></tr>';ledgerRenderedRows=[];return;}
+  const account=accountByCode(code),detailValue=document.getElementById('ledgerTafsil')?.value||'',personMode=accountAcceptsDetail(account),partyCode=personMode?detailValue:'',cashChild=!personMode?DB.cashAccounts.find(c=>String(c.accountCode||'')===String(detailValue)&&String(accountByCode(c.accountCode)?.parentCode||'')===String(code)):null,targetCode=cashChild?String(cashChild.accountCode):String(code),targetAccount=accountByCode(targetCode);
+  const from=normalizeDate(document.getElementById('ledgerFrom')?.value||''),to=normalizeDate(document.getElementById('ledgerTo')?.value||''),totals=accountLedgerTotals(targetCode,from,to,partyCode||null);
+  let running=0;const rows=[],descendants=new Set(accountDescendants(targetCode));
+  DB.documents.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.no)-Number(b.no)).forEach(doc=>{
+    if(!dateInRange(doc.date,from,to))return;
+    documentEntries(doc).forEach(entry=>{
+      const matches=partyCode?String(entry.accountCode)===String(code)&&String(entry.partyCode||'')===String(partyCode):descendants.has(String(entry.accountCode));if(!matches)return;
+      const debit=Number(entry.debit)||0,credit=Number(entry.credit)||0;running+=accountNature(targetAccount)==='debit'?debit-credit:credit-debit;
+      const mt=getMoeinTafsil(entry.accountCode,entry.partyCode),party=entry.partyCode?DB.parties.find(p=>String(p.code)===String(entry.partyCode)):null;
+      rows.push({docNo:doc.no,date:doc.date,desc:doc.desc||'',moein:mt.moein,party:party?.name||'',detail:mt.tafsil,debit,credit,balance:Math.abs(running),nature:running>=0?'بدهکار':'بستانکار',doc});
+    });
+  });
+  const query=(document.getElementById('ledgerSearch')?.value||'').trim().toLowerCase();
+  const visible=rows.filter(r=>!query||[r.docNo,r.date,r.desc,r.moein,r.party,r.detail,r.debit,r.credit].join(' ').toLowerCase().includes(query));
+  visible.sort((a,b)=>compareLedgerValues(a,b,ledgerSortState.key)*ledgerSortState.direction);
+  ledgerRenderedRows=visible;
+  document.getElementById('ledgerDebit').textContent=fa(totals.debit);document.getElementById('ledgerCredit').textContent=fa(totals.credit);
+  document.getElementById('ledgerDebitBalance').textContent=fa(Math.max(0,totals.naturalBalance));document.getElementById('ledgerCreditBalance').textContent=fa(Math.max(0,-totals.naturalBalance));
+  document.getElementById('ledgerSelectedInfo').textContent=`${ledgerLevelNames[targetAccount?.level||3]}: ${targetAccount?.code||''} - ${targetAccount?.name||''}${partyCode?' | تفصیلی: '+(DB.parties.find(p=>String(p.code)===String(partyCode))?.name||''):''}${cashChild?' | حساب نقدی / بانکی مستقل':''} | برای مشاهده سند روی ردیف دوبار کلیک کنید.`;
+  body.innerHTML=visible.map(r=>`<tr data-doc-no="${htmlSafe(r.docNo)}" title="برای مشاهده سند دوبار کلیک کنید"><td>${htmlSafe(r.docNo)}</td><td>${htmlSafe(r.date)}</td><td>${htmlSafe(r.desc)}</td><td>${htmlSafe(r.moein)}</td><td>${htmlSafe(r.detail)}</td><td class="amount">${r.debit?fa(r.debit):'—'}</td><td class="amount">${r.credit?fa(r.credit):'—'}</td><td class="amount">${fa(r.balance)}</td><td>${r.nature}</td></tr>`).join('')||'<tr><td colspan="9" class="empty-state">گردشی برای این حساب و فیلتر انتخابی ثبت نشده است.</td></tr>';
+  document.querySelectorAll('[data-ledger-sort]').forEach(th=>{const active=th.dataset.ledgerSort===ledgerSortState.key;th.textContent=th.dataset.baseTitle+(active?(ledgerSortState.direction===1?' ↑':' ↓'):'');});
+}
+function sortLedgerBy(key){if(ledgerSortState.key===key)ledgerSortState.direction*=-1;else{ledgerSortState.key=key;ledgerSortState.direction=1;}renderLedger();}
+function exportLedgerExcel(){
+  const rows=ledgerRenderedRows.map(r=>[r.docNo,r.date,r.desc,r.moein,r.detail,r.debit,r.credit,r.balance,r.nature]);
+  downloadXlsxData('مرور حساب‌ها',['شماره سند','تاریخ','شرح','معین','تفصیلی','بدهکار','بستانکار','مانده','مانده طبیعی'],rows,'hesabyar-ledger.xlsx');
+}
+
+/* Document preview and print. */
+function showDocumentView(no){
+  const doc=DB.documents.find(d=>String(d.no)===String(no));if(!doc){toast('سند پیدا نشد.');return;}
+  const entries=documentEntries(doc),debit=entries.reduce((n,e)=>n+(Number(e.debit)||0),0),credit=entries.reduce((n,e)=>n+(Number(e.credit)||0),0);
+  const rows=entries.map(e=>{const account=accountByCode(e.accountCode),party=e.partyCode?DB.parties.find(p=>String(p.code)===String(e.partyCode)):null;return `<tr><td>${htmlSafe(e.accountCode||'')}</td><td>${htmlSafe(e.accountName||account?.name||'')}</td><td>${htmlSafe(party?.name||'—')}</td><td class="amount">${e.debit?fa(e.debit):'—'}</td><td class="amount">${e.credit?fa(e.credit):'—'}</td></tr>`;}).join('');
+  document.getElementById('documentViewTitle').textContent=`مشاهده سند شماره ${doc.no}`;
+  document.getElementById('documentViewContent').innerHTML=`<div class="ledger-summary" style="margin-top:0"><div class="ledger-metric"><span>شماره سند</span><b>${htmlSafe(doc.no)}</b></div><div class="ledger-metric"><span>تاریخ</span><b>${htmlSafe(doc.date)}</b></div><div class="ledger-metric" style="grid-column:span 2"><span>شرح</span><b style="font-size:13px">${htmlSafe(doc.desc||'—')}</b></div></div><div class="table-scroll"><table><thead><tr><th>کد حساب</th><th>حساب معین</th><th>تفصیلی (شخص)</th><th>بدهکار</th><th>بستانکار</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="3">جمع</th><th>${fa(debit)}</th><th>${fa(credit)}</th></tr></tfoot></table></div><p class="muted" style="margin-top:12px">وضعیت سند: ${Math.abs(debit-credit)<0.01?'تراز':'نامتراز'}</p>`;
+  document.getElementById('documentViewBackdrop').classList.add('show');document.getElementById('documentViewPrint').onclick=()=>printDocument(no);
+}
+function printDocument(no){
+  const doc=DB.documents.find(d=>String(d.no)===String(no));if(!doc)return;
+  const entries=documentEntries(doc),debit=entries.reduce((n,e)=>n+(Number(e.debit)||0),0),credit=entries.reduce((n,e)=>n+(Number(e.credit)||0),0);
+  const rows=entries.map(e=>{const party=e.partyCode?DB.parties.find(p=>String(p.code)===String(e.partyCode)):null;return `<tr><td>${htmlSafe(e.accountCode||'')}</td><td>${htmlSafe(e.accountName||accountByCode(e.accountCode)?.name||'')}</td><td>${htmlSafe(party?.name||'—')}</td><td>${fa(e.debit)}</td><td>${fa(e.credit)}</td></tr>`;}).join('');
+  const w=window.open('','_blank');if(!w){toast('پنجره چاپ مسدود شده است.');return;}
+  w.document.write(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>سند ${htmlSafe(doc.no)}</title><style>body{font-family:Tahoma,sans-serif;padding:30px;color:#182230}h2{margin-bottom:8px}.meta{line-height:2;margin:18px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd5df;padding:10px;text-align:right}th{background:#edf2f8}.sum{margin-top:18px;font-weight:bold}@media print{button{display:none}}</style><h2>${htmlSafe(DB.settings?.companyName||'حساب‌یار')}</h2><h3>سند حسابداری شماره ${htmlSafe(doc.no)}</h3><div class="meta">تاریخ: ${htmlSafe(doc.date)}<br>شرح: ${htmlSafe(doc.desc||'—')}</div><table><thead><tr><th>کد</th><th>حساب معین</th><th>تفصیلی</th><th>بدهکار</th><th>بستانکار</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="3">جمع</th><th>${fa(debit)}</th><th>${fa(credit)}</th></tr></tfoot></table><p class="sum">اختلاف: ${fa(Math.abs(debit-credit))} ریال</p><button onclick="window.print()">چاپ / ذخیره PDF</button></html>`);w.document.close();
+}
+function renderDocuments(){
+  const body=document.getElementById('documentRows');if(!body)return;
+  body.innerHTML=DB.documents.map(doc=>{
+    const entries=documentEntries(doc),debits=entries.filter(e=>e.debit>0).map(e=>`${e.accountName||accountByCode(e.accountCode)?.name||''}${e.partyCode?' ('+(DB.parties.find(p=>String(p.code)===String(e.partyCode))?.name||'')+')':''}`).join('، '),credits=entries.filter(e=>e.credit>0).map(e=>`${e.accountName||accountByCode(e.accountCode)?.name||''}${e.partyCode?' ('+(DB.parties.find(p=>String(p.code)===String(e.partyCode))?.name||'')+')':''}`).join('، '),total=entries.reduce((n,e)=>n+(Number(e.debit)||0),0),manual=!doc.source||doc.source==='سند دستی';
+    return `<tr ondblclick="showDocumentView('${htmlSafe(doc.no)}')"><td>${htmlSafe(doc.no)}</td><td>${htmlSafe(doc.date)}</td><td>${htmlSafe(doc.desc||'')}</td><td>${htmlSafe(debits)}</td><td>${htmlSafe(credits)}</td><td class="amount">${fa(total)}</td><td><button class="btn btn-light btn-sm" onclick="showDocumentView('${htmlSafe(doc.no)}')">مشاهده</button> <button class="btn btn-light btn-sm" onclick="printDocument('${htmlSafe(doc.no)}')">چاپ</button> ${manual?`<button class="btn btn-light btn-sm" onclick="editDocument('${htmlSafe(doc.no)}')">ویرایش</button>`:''}<button class="btn btn-danger btn-sm" onclick="deleteDocument('${htmlSafe(doc.no)}')">حذف</button></td></tr>`;
+  }).join('')||'<tr><td colspan="7" class="empty-state">سندی وجود ندارد.</td></tr>';
+}
+function showPartyLedger(code){
+  const person=DB.parties.find(p=>String(p.code)===String(code));if(!person)return;
+  const entries=[];
+  DB.documents.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.no)-Number(b.no)).forEach(doc=>documentEntries(doc).forEach(e=>{
+    if(String(e.partyCode||'')!==String(person.code))return;
+    entries.push({date:doc.date,no:doc.no,desc:doc.desc,account:e.accountName||accountByCode(e.accountCode)?.name||'',debit:Number(e.debit)||0,credit:Number(e.credit)||0});
+  }));
+  let running=0;const rows=entries.map(x=>{running+=x.debit-x.credit;return [x.date,x.no,x.desc,x.account,fa(x.debit),fa(x.credit),fa(Math.abs(running))+(running>=0?' بدهکار':' بستانکار')];});
+  openReportWindow(`گردش تفصیلی شخص ${person.name}`,['تاریخ','شماره سند','شرح','حساب معین','بدهکار','بستانکار','مانده تجمیعی'],rows);
+}
+
+/* Ledger filtering, sorting, export and double-click navigation. */
+document.querySelectorAll('#ledgerRows').forEach(body=>body.addEventListener('dblclick',e=>{const row=e.target.closest('tr[data-doc-no]');if(row)showDocumentView(row.dataset.docNo);}));
+document.querySelectorAll('[data-ledger-sort]').forEach(th=>{th.dataset.baseTitle=th.textContent.trim();th.style.cursor='pointer';th.title='برای مرتب‌سازی کلیک کنید';th.addEventListener('click',()=>sortLedgerBy(th.dataset.ledgerSort));});
+document.getElementById('ledgerSearch')?.addEventListener('input',renderLedger);
+document.getElementById('ledgerTafsil')?.addEventListener('change',renderLedger);
+document.getElementById('ledgerExportExcel')?.addEventListener('click',exportLedgerExcel);
+document.getElementById('documentViewClose')?.addEventListener('click',()=>document.getElementById('documentViewBackdrop').classList.remove('show'));
+document.getElementById('documentViewBackdrop')?.addEventListener('click',e=>{if(e.target.id==='documentViewBackdrop')e.currentTarget.classList.remove('show');});
+
+/* Date-aware dashboard chart. */
+function renderDashboardChart(){
+  const svg=document.getElementById('salesTrendChart');if(!svg)return;
+  const mode=document.getElementById('salesChartMode')?.value||'monthly',period=(document.getElementById('salesChartPeriod')?.value||todayJalali()).trim(),parts=toLatin(period).split('/').map(Number);
+  const now=toLatin(todayJalali()).split('/').map(Number),year=parts[0]||now[0],month=(parts[1]||now[1]||1);
+  let points=[],subtitle='';
+  if(mode==='daily'){
+    const days=month<=6?31:month<=11?30:30;
+    points=Array.from({length:days},(_,i)=>{const day=i+1,key=`${year}/${String(month).padStart(2,'0')}/${String(day).padStart(2,'0')}`;return {key,label:String(day),sales:DB.sales.filter(x=>String(x.date)===key).reduce((n,x)=>n+(Number(x.total)||Number(x.qty)*Number(x.price)),0),receipts:DB.receipts.filter(x=>String(x.date)===key).reduce((n,x)=>n+(Number(x.amount)||0),0)};});
+    subtitle=`نمای روزانه فروش و دریافت در ${year}/${String(month).padStart(2,'0')}`;
+  }else if(mode==='yearly'){
+    points=Array.from({length:5},(_,i)=>{const y=year-4+i;return {key:String(y),label:String(y),sales:DB.sales.filter(x=>String(x.date).slice(0,4)===String(y)).reduce((n,x)=>n+(Number(x.total)||Number(x.qty)*Number(x.price)),0),receipts:DB.receipts.filter(x=>String(x.date).slice(0,4)===String(y)).reduce((n,x)=>n+(Number(x.amount)||0),0)};});
+    subtitle=`مقایسه سالانه تا سال ${year}`;
+  }else{
+    points=reportMonthNames.map((name,i)=>{const key=`${year}/${String(i+1).padStart(2,'0')}`;return {key,label:name.slice(0,3),sales:DB.sales.filter(x=>String(x.date).slice(0,7)===key).reduce((n,x)=>n+(Number(x.total)||Number(x.qty)*Number(x.price)),0),receipts:DB.receipts.filter(x=>String(x.date).slice(0,7)===key).reduce((n,x)=>n+(Number(x.amount)||0),0)};});
+    subtitle=`نمای ماهانه فروش و دریافت در سال ${year}`;
+  }
+  const max=Math.max(1,...points.map(p=>p.sales),...points.map(p=>p.receipts)),left=40,right=630,bottom=188,top=28,xs=points.map((p,i)=>left+(points.length===1?0:i*(right-left)/(points.length-1))),ypos=value=>bottom-(value/max)*(bottom-top);
+  const path=key=>points.map((p,i)=>`${i?'L':'M'}${xs[i]} ${ypos(p[key])}`).join(' ');
+  const labels=points.map((p,i)=>`<text x="${xs[i]}" y="212" text-anchor="middle" fill="#8b98a9" font-size="${mode==='daily'?8:10}">${htmlSafe(p.label)}</text>`).join('');
+  svg.innerHTML=`<g stroke="#edf0f4"><path d="M30 50H640M30 95H640M30 140H640M30 188H640"/></g><path d="${path('sales')}" fill="none" stroke="#2876e8" stroke-width="3" stroke-linecap="round"/><path d="${path('receipts')}" fill="none" stroke="#29b58a" stroke-width="2.5" stroke-dasharray="5 4"/>${points.map((p,i)=>`<circle cx="${xs[i]}" cy="${ypos(p.sales)}" r="2.5" fill="#2876e8"/><circle cx="${xs[i]}" cy="${ypos(p.receipts)}" r="2.5" fill="#29b58a"/>`).join('')}${labels}`;
+  const sub=document.getElementById('salesChartSubtitle');if(sub)sub.textContent=subtitle;
+}
+document.getElementById('salesChartMode')?.addEventListener('change',()=>{
+  const mode=document.getElementById('salesChartMode').value,input=document.getElementById('salesChartPeriod');
+  input.placeholder=mode==='daily'?'سال/ماه (مثلاً ۱۴۰۵/۰۹)':mode==='monthly'?'سال (مثلاً ۱۴۰۵)':'سال پایان (مثلاً ۱۴۰۵)';
+  if(mode==='daily'&&toLatin(input.value).split('/').length<2)input.value=todayJalali().slice(0,7);
+  if(mode!=='daily')input.value=toLatin(input.value).split('/')[0]||toLatin(todayJalali()).slice(0,4);
+  renderDashboardChart();
+});
+document.getElementById('salesChartPeriod')?.addEventListener('input',renderDashboardChart);
+
+/* Consolidated working reports: each card opens a real data report. */
+let activeReportKind='profit',activeReportData=null;
+function renderReports(){
+  const cards=[
+    ['profit','صورت سود و زیان','فروش، بهای تمام‌شده، هزینه و سود خالص','٪'],
+    ['trial','تراز آزمایشی','گردش بدهکار و بستانکار حساب‌های معین','▤'],
+    ['parties','مانده و گردش اشخاص','مانده طلب و بدهی به تفکیک شخص','♙'],
+    ['salesPurchases','فروش و خرید','عملکرد فروش و خرید در بازه انتخابی','↗'],
+    ['cashflow','دریافت و پرداخت','ورودی و خروجی وجه و تخصیص فاکتورها','⇄'],
+    ['outstanding','فاکتورهای تسویه‌نشده','مطالبات فروش و بدهی خرید','◷'],
+    ['inventory','موجودی و کاردکس','موجودی فعلی، ارزش و بهای میانگین','▣'],
+    ['journal','دفتر روزنامه','تمام اسناد و ردیف‌های ثبت‌شده','☰']
+  ];
+  const host=document.getElementById('reportCards');if(host)host.innerHTML=cards.map(c=>`<div class="module-card" onclick="renderReportView('${c[0]}')"><span class="stat-icon blue">${c[3]}</span><h3>${c[1]}</h3><p>${c[2]}</p><small>مشاهده گزارش ←</small></div>`).join('');
+}
+function getReportData(kind){
+  const from=normalizeDate(document.getElementById('reportFrom')?.value||''),to=normalizeDate(document.getElementById('reportTo')?.value||''),inRange=x=>dateInRange(x,from,to);
+  if(kind==='profit'){
+    let revenue=0,cost=0,expenses=0;
+    DB.documents.filter(d=>inRange(d.date)).forEach(d=>documentEntries(d).forEach(e=>{const a=accountByCode(e.accountCode),name=e.accountName||a?.name||'',type=a?.type||'';if(type==='درآمد'||/درآمد/.test(name))revenue+=(Number(e.credit)||0)-(Number(e.debit)||0);else if(/بهای تمام‌شده/.test(name))cost+=(Number(e.debit)||0)-(Number(e.credit)||0);else if(type==='هزینه'||/هزینه/.test(name))expenses+=(Number(e.debit)||0)-(Number(e.credit)||0);}));
+    return {title:'صورت سود و زیان',headers:['شرح','مبلغ (ریال)'],rows:[['فروش خالص',revenue],['بهای تمام‌شده کالای فروش‌رفته',cost],['سود ناخالص',revenue-cost],['سایر هزینه‌ها',expenses],['سود / زیان خالص',revenue-cost-expenses]],summary:`سود / زیان خالص: ${fa(revenue-cost-expenses)} ریال`};
+  }
+  if(kind==='trial'){
+    const rows=DB.accounts.filter(a=>Number(a.level||1)===3).sort((a,b)=>String(a.code).localeCompare(String(b.code),'en')).map(a=>{const t=accountLedgerTotals(a.code,from,to);return [a.code,a.name, t.debit,t.credit,Math.max(0,t.naturalBalance),Math.max(0,-t.naturalBalance)];});
+    const debit=rows.reduce((n,r)=>n+r[2],0),credit=rows.reduce((n,r)=>n+r[3],0);
+    return {title:'تراز آزمایشی',headers:['کد معین','نام حساب','گردش بدهکار','گردش بستانکار','مانده بدهکار','مانده بستانکار'],rows,summary:`جمع گردش بدهکار: ${fa(debit)} | جمع گردش بستانکار: ${fa(credit)} ریال`};
+  }
+  if(kind==='parties'){
+    const rows=DB.parties.map(p=>[p.code,p.name,p.role,partyBalance(p,'receivable',from,to),partyBalance(p,'payable',from,to)]);
+    const receivable=rows.reduce((n,r)=>n+Math.max(0,r[3]),0),payable=rows.reduce((n,r)=>n+Math.max(0,r[4]),0);
+    return {title:'مانده و گردش اشخاص',headers:['کد','نام شخص','نقش','مانده طلب','مانده بدهی'],rows,summary:`جمع مطالبات: ${fa(receivable)} | جمع بدهی‌ها: ${fa(payable)} ریال`};
+  }
+  if(kind==='salesPurchases'){
+    const sales=DB.sales.filter(x=>inRange(x.date)).map(x=>[x.date,'فروش',x.no,x.partyName,x.productName,x.qty,Number(x.total)||Number(x.qty)*Number(x.price)]),purchases=DB.purchases.filter(x=>inRange(x.date)).map(x=>[x.date,'خرید',x.no,x.partyName,x.productName,x.qty,Number(x.total)||Number(x.qty)*Number(x.price)]),rows=[...sales,...purchases].sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    return {title:'گزارش فروش و خرید',headers:['تاریخ','نوع','شماره','شخص','کالا','تعداد','مبلغ (ریال)'],rows,summary:`جمع فروش: ${fa(sales.reduce((n,r)=>n+r[6],0))} | جمع خرید: ${fa(purchases.reduce((n,r)=>n+r[6],0))} ریال`};
+  }
+  if(kind==='cashflow'){
+    const receipts=DB.receipts.filter(x=>inRange(x.date)).map(x=>[x.date,'دریافت',x.no,x.party,x.amount,(x.allocations||[]).map(a=>a.invoiceNo).join('، ')||'—']),payments=DB.payments.filter(x=>inRange(x.date)).map(x=>[x.date,'پرداخت',x.no,x.party,x.amount,(x.allocations||[]).map(a=>a.invoiceNo).join('، ')||'—']),rows=[...receipts,...payments].sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    return {title:'گزارش دریافت و پرداخت',headers:['تاریخ','نوع','شماره','شخص','مبلغ (ریال)','فاکتورهای تخصیص‌یافته'],rows,summary:`جمع دریافت: ${fa(receipts.reduce((n,r)=>n+Number(r[4]||0),0))} | جمع پرداخت: ${fa(payments.reduce((n,r)=>n+Number(r[4]||0),0))} ریال`};
+  }
+  if(kind==='outstanding'){
+    const sales=DB.sales.filter(x=>inRange(x.date)&&invoiceOutstanding(x)>0).map(x=>[x.date,'فروش',x.no,x.partyName,Number(x.total)||Number(x.qty)*Number(x.price),invoicePaidAmount(x.no),invoiceOutstanding(x)]),purchases=DB.purchases.filter(x=>inRange(x.date)&&purchaseOutstanding(x)>0).map(x=>[x.date,'خرید',x.no,x.partyName,Number(x.total)||Number(x.qty)*Number(x.price),purchasePaidAmount(x.no),purchaseOutstanding(x)]);
+    return {title:'فاکتورهای تسویه‌نشده',headers:['تاریخ','نوع','شماره فاکتور','شخص','مبلغ کل','تسویه‌شده','مانده'],rows:[...sales,...purchases].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),summary:`مانده فروش: ${fa(sales.reduce((n,r)=>n+r[6],0))} | مانده خرید: ${fa(purchases.reduce((n,r)=>n+r[6],0))} ریال`};
+  }
+  if(kind==='inventory'){
+    const rows=DB.products.map(p=>[p.code,p.name,p.unit||'عدد',Number(p.stock)||0,Number(p.avgCost)||0,(Number(p.stock)||0)*(Number(p.avgCost)||0)]);
+    return {title:'گزارش موجودی کالا و خدمات',headers:['کد','نام کالا / خدمت','واحد','موجودی','بهای میانگین','ارزش موجودی'],rows,summary:`ارزش کل موجودی: ${fa(rows.reduce((n,r)=>n+r[5],0))} ریال`};
+  }
+  const rows=DB.documents.filter(d=>inRange(d.date)).flatMap(d=>documentEntries(d).map(e=>[d.date,d.no,d.desc,e.accountName||accountByCode(e.accountCode)?.name||'',DB.parties.find(p=>String(p.code)===String(e.partyCode))?.name||'—',Number(e.debit)||0,Number(e.credit)||0]));
+  return {title:'دفتر روزنامه',headers:['تاریخ','شماره سند','شرح سند','حساب معین','تفصیلی','بدهکار','بستانکار'],rows,summary:`تعداد ردیف‌های سند: ${fa(rows.length)}`};
+}
+function renderReportView(kind){
+  activeReportKind=kind||activeReportKind;const data=getReportData(activeReportKind);activeReportData=data;
+  const select=document.getElementById('excelReportType');if(select)select.value=activeReportKind;
+  document.getElementById('reportResultTitle').textContent=data.title;
+  document.getElementById('reportSummary').textContent=data.summary||'';
+  document.getElementById('reportResult').innerHTML=`<table><thead><tr>${data.headers.map(h=>`<th>${htmlSafe(h)}</th>`).join('')}</tr></thead><tbody>${data.rows.map(row=>`<tr>${row.map(cell=>`<td>${htmlSafe(typeof cell==='number'?fa(cell):cell??'')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${data.headers.length}" class="empty-state">اطلاعاتی در این بازه ثبت نشده است.</td></tr>`}</tbody></table>`;
+}
+function showFinancialReport(kind){renderReportView(kind==='parties'?'parties':'profit');}
+function showSimpleReport(name){const map={'صورت سود و زیان':'profit','تراز آزمایشی':'trial','مانده مشتریان':'parties','مانده تأمین‌کنندگان':'parties','گردش حساب اشخاص':'parties','گزارش فروش و خرید':'salesPurchases','گزارش دریافت و پرداخت':'cashflow','فاکتورهای تسویه‌نشده':'outstanding','کارتکس و موجودی کالا':'inventory','دفتر روزنامه':'journal'};renderReportView(map[name]||'journal');}
+function printCurrentReport(){
+  if(!activeReportData)renderReportView(activeReportKind);
+  const data=activeReportData;if(!data)return;
+  openReportWindow(data.title,data.headers,data.rows.map(r=>r.map(v=>typeof v==='number'?fa(v):v)));
+}
+function downloadXlsxData(title,headers,rows,fileName){
+  const sheetRows=[headers,...rows],xmlEscape=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const colName=n=>{let x='';while(n){const r=(n-1)%26;x=String.fromCharCode(65+r)+x;n=Math.floor((n-1)/26);}return x;};
+  const data=sheetRows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{const ref=colName(ci+1)+(ri+1);if(typeof v==='number'&&Number.isFinite(v))return `<c r="${ref}"><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(v)}</t></is></c>`;}).join('')}</row>`).join('');
+  const files={
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="گزارش" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/worksheets/sheet1.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${colName(Math.max(1,headers.length))}${Math.max(1,sheetRows.length)}"/><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><sheetData>${data}</sheetData></worksheet>`
+  };
+  const blob=makeXlsxBlob(files),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName||`hesabyar-${Date.now()}.xlsx`;a.click();URL.revokeObjectURL(url);toast('فایل Excel دانلود شد.');
+}
+function exportExcelReport(kind){
+  const data=getReportData(kind||document.getElementById('excelReportType')?.value||activeReportKind);
+  downloadXlsxData(data.title,data.headers,data.rows,`hesabyar-${kind||activeReportKind}-${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+document.getElementById('runReportBtn')?.addEventListener('click',()=>renderReportView(activeReportKind));
 document.getElementById('exportExcelBtn')?.addEventListener('click',()=>exportExcelReport(document.getElementById('excelReportType').value));
+document.getElementById('excelReportType')?.addEventListener('change',e=>renderReportView(e.target.value));
+document.getElementById('printReportBtn')?.addEventListener('click',printCurrentReport);
 
 
 /* ===================== Init ===================== */
 document.getElementById('todayDate').textContent = todayJalali();
+if(document.getElementById('salesChartPeriod'))document.getElementById('salesChartPeriod').value=todayJalali().slice(0,4);
 loadDB();
 ensureAdvancedSchema();
 document.getElementById('setCompany').value = DB.settings?.companyName || 'شرکت نمونه حساب‌یار';
 document.getElementById('setYear').value = DB.settings?.fiscalYear || '۱۴۰۵';
 renderReports();
-document.getElementById('reportCards').insertAdjacentHTML('beforeend', `<div class="module-card" onclick="showFinancialReport('profit')"><span class="stat-icon green">٪</span><h3>صورت سود و زیان واقعی</h3><p>فروش، بهای تمام‌شده و هزینه‌های ثبت‌شده</p><small>مشاهده گزارش ←</small></div><div class="module-card" onclick="showFinancialReport('parties')"><span class="stat-icon blue">♙</span><h3>مانده مشتریان و تأمین‌کنندگان</h3><p>مانده تفصیلی اشخاص بر اساس اسناد</p><small>مشاهده گزارش ←</small></div>`);
 renderAll();
+renderReportView('profit');
+renderDashboardChart();
 
 // Bind quick action buttons
 document.querySelectorAll('[data-modal]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.modal)));
